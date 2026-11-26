@@ -1,0 +1,101 @@
+"""Creación del esquema y carga de los tipos de membresía por defecto."""
+
+from database.connection import obtener_conexion
+
+TIPOS_POR_DEFECTO = (
+    ("1/2 mes", 15, 30.0, None, "15 días", 1),
+    ("1 mes", 30, 60.0, 40.0, "La más pedida", 1),
+    ("3 meses", 90, 150.0, None, "", 1),
+    ("6 meses + 1 mes gratis", 210, 250.0, None, "6 meses pagados + 1 mes gratis", 1),
+)
+
+ESQUEMA_SQL = """
+CREATE TABLE IF NOT EXISTS miembros (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    apellido TEXT NOT NULL,
+    celular TEXT UNIQUE,
+    tipo TEXT NOT NULL CHECK (tipo IN ('estudiante', 'personal')),
+    fecha_registro TEXT NOT NULL DEFAULT (date('now', 'localtime'))
+);
+
+CREATE TABLE IF NOT EXISTS tipos_membresia (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL UNIQUE,
+    duracion_dias INTEGER NOT NULL CHECK (duracion_dias > 0),
+    precio REAL NOT NULL CHECK (precio >= 0),
+    precio_estudiante REAL CHECK (precio_estudiante IS NULL OR precio_estudiante >= 0),
+    descripcion TEXT NOT NULL DEFAULT '',
+    activa INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS membresias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_miembro INTEGER NOT NULL REFERENCES miembros(id) ON DELETE CASCADE,
+    id_tipo_membresia INTEGER REFERENCES tipos_membresia(id) ON DELETE SET NULL,
+    fecha_inicio TEXT NOT NULL,
+    fecha_fin TEXT NOT NULL,
+    precio_pagado REAL NOT NULL DEFAULT 0,
+    CHECK (fecha_fin >= fecha_inicio)
+);
+
+CREATE TABLE IF NOT EXISTS asistencias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_miembro INTEGER NOT NULL REFERENCES miembros(id) ON DELETE CASCADE,
+    fecha_hora TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_miembros_nombre ON miembros(apellido, nombre);
+CREATE INDEX IF NOT EXISTS idx_membresias_vigencia ON membresias(id_miembro, fecha_inicio, fecha_fin);
+CREATE INDEX IF NOT EXISTS idx_membresias_fecha ON membresias(fecha_inicio, fecha_fin);
+CREATE INDEX IF NOT EXISTS idx_asistencias_miembro ON asistencias(id_miembro, fecha_hora);
+CREATE INDEX IF NOT EXISTS idx_asistencias_fecha ON asistencias(fecha_hora);
+"""
+
+
+def _migrar_celular_opcional(conexion):
+    """Adapta bases existentes donde `celular` era obligatorio."""
+    columnas = {
+        fila["name"]: fila
+        for fila in conexion.execute("PRAGMA table_info(miembros)")
+    }
+    celular = columnas.get("celular")
+    if celular is None or not celular["notnull"]:
+        return
+
+    conexion.commit()
+    conexion.execute("PRAGMA foreign_keys = OFF")
+    conexion.executescript(
+        """
+        CREATE TABLE miembros_migracion (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            apellido TEXT NOT NULL,
+            celular TEXT UNIQUE,
+            tipo TEXT NOT NULL CHECK (tipo IN ('estudiante', 'personal')),
+            fecha_registro TEXT NOT NULL DEFAULT (date('now', 'localtime'))
+        );
+        INSERT INTO miembros_migracion
+            (id, nombre, apellido, celular, tipo, fecha_registro)
+        SELECT id, nombre, apellido, celular, tipo, fecha_registro FROM miembros;
+        DROP TABLE miembros;
+        ALTER TABLE miembros_migracion RENAME TO miembros;
+        CREATE INDEX IF NOT EXISTS idx_miembros_nombre ON miembros(apellido, nombre);
+        """
+    )
+    conexion.execute("PRAGMA foreign_keys = ON")
+
+
+def inicializar():
+    """Crea las tablas (si no existen), migra y siembra los tipos iniciales."""
+    with obtener_conexion() as conexion:
+        conexion.executescript(ESQUEMA_SQL)
+        _migrar_celular_opcional(conexion)
+        conexion.executemany(
+            """
+            INSERT OR IGNORE INTO tipos_membresia
+                (nombre, duracion_dias, precio, precio_estudiante, descripcion, activa)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            TIPOS_POR_DEFECTO,
+        )

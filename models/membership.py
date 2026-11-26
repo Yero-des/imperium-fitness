@@ -1,0 +1,63 @@
+"""Entidades TipoMembresia y Membresia."""
+
+from dataclasses import dataclass
+from typing import Optional
+
+
+@dataclass
+class TipoMembresia:
+    nombre: str
+    duracion_dias: int
+    precio: float
+    precio_estudiante: Optional[float] = None
+    descripcion: str = ""
+    activa: bool = True
+    id: Optional[int] = None
+
+    def precio_para(self, tipo_miembro: str) -> float:
+        """Precio aplicable según el tipo de miembro."""
+        if tipo_miembro == "estudiante" and self.precio_estudiante is not None:
+            return self.precio_estudiante
+        return self.precio
+
+    @classmethod
+    def desde_fila(cls, fila) -> "TipoMembresia":
+        return cls(
+            id=fila["id"],
+            nombre=fila["nombre"],
+            duracion_dias=fila["duracion_dias"],
+            precio=fila["precio"],
+            precio_estudiante=fila["precio_estudiante"],
+            descripcion=fila["descripcion"] or "",
+            activa=bool(fila["activa"]),
+        )
+
+
+@dataclass
+class Membresia:
+    id_miembro: int
+    fecha_inicio: str
+    fecha_fin: str
+    id_tipo_membresia: Optional[int] = None
+    precio_pagado: float = 0.0
+    id: Optional[int] = None
+    tipo_nombre: str = ""
+    nombre_miembro: str = ""
+
+    def vigente_en(self, fecha: str) -> bool:
+        """Una membresía es vigente cuando fecha_inicio <= fecha <= fecha_fin."""
+        return self.fecha_inicio <= fecha <= self.fecha_fin
+
+    @classmethod
+    def desde_fila(cls, fila) -> "Membresia":
+        datos = dict(fila)
+        return cls(
+            id=datos["id"],
+            id_miembro=datos["id_miembro"],
+            id_tipo_membresia=datos.get("id_tipo_membresia"),
+            fecha_inicio=datos["fecha_inicio"],
+            fecha_fin=datos["fecha_fin"],
+            precio_pagado=datos.get("precio_pagado") or 0.0,
+            tipo_nombre=datos.get("tipo_nombre") or "",
+            nombre_miembro=datos.get("nombre_miembro") or "",
+        )

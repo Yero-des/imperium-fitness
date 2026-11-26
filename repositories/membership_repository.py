@@ -1,0 +1,89 @@
+"""Consultas sobre la tabla `membresias`."""
+
+from typing import List, Optional
+
+from database.connection import obtener_conexion
+from models.membership import Membresia
+
+COLUMNAS = """
+    SELECT m.*, t.nombre AS tipo_nombre,
+           mi.nombre || ' ' || mi.apellido AS nombre_miembro
+    FROM membresias m
+    JOIN miembros mi ON mi.id = m.id_miembro
+    LEFT JOIN tipos_membresia t ON t.id = m.id_tipo_membresia
+"""
+
+
+def listar_por_miembro(id_miembro: int) -> List[Membresia]:
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            COLUMNAS
+            + " WHERE m.id_miembro = ? ORDER BY m.fecha_fin DESC, m.id DESC",
+            (id_miembro,),
+        ).fetchall()
+    return [Membresia.desde_fila(fila) for fila in filas]
+
+
+def obtener_vigente(id_miembro: int, fecha: str) -> Optional[Membresia]:
+    with obtener_conexion() as conexion:
+        fila = conexion.execute(
+            COLUMNAS
+            + """
+              WHERE m.id_miembro = ? AND m.fecha_inicio <= ? AND ? <= m.fecha_fin
+              ORDER BY m.fecha_fin DESC, m.id DESC LIMIT 1
+              """,
+            (id_miembro, fecha, fecha),
+        ).fetchone()
+    return Membresia.desde_fila(fila) if fila else None
+
+
+def listar_para_fecha(fecha: str, id_miembro: Optional[int] = None) -> List[Membresia]:
+    sql = COLUMNAS + " WHERE m.fecha_inicio <= ? AND ? <= m.fecha_fin"
+    parametros = [fecha, fecha]
+    if id_miembro is not None:
+        sql += " AND m.id_miembro = ?"
+        parametros.append(id_miembro)
+    sql += " ORDER BY mi.apellido, mi.nombre, m.fecha_fin"
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(sql, parametros).fetchall()
+    return [Membresia.desde_fila(fila) for fila in filas]
+
+
+def tiene_alguna(id_miembro: int) -> bool:
+    with obtener_conexion() as conexion:
+        fila = conexion.execute(
+            "SELECT 1 FROM membresias WHERE id_miembro = ? LIMIT 1", (id_miembro,)
+        ).fetchone()
+    return fila is not None
+
+
+def existe_vigente_o_futura(id_miembro: int, fecha: str) -> bool:
+    """Indica si hay membresía vigente hoy o que todavía no ha expirado."""
+    with obtener_conexion() as conexion:
+        fila = conexion.execute(
+            """
+            SELECT 1 FROM membresias
+            WHERE id_miembro = ? AND fecha_fin >= ? LIMIT 1
+            """,
+            (id_miembro, fecha),
+        ).fetchone()
+    return fila is not None
+
+
+def crear(membresia: Membresia) -> int:
+    with obtener_conexion() as conexion:
+        cursor = conexion.execute(
+            """
+            INSERT INTO membresias
+                (id_miembro, id_tipo_membresia, fecha_inicio, fecha_fin, precio_pagado)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                membresia.id_miembro,
+                membresia.id_tipo_membresia,
+                membresia.fecha_inicio,
+                membresia.fecha_fin,
+                membresia.precio_pagado,
+            ),
+        )
+    return cursor.lastrowid

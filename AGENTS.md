@@ -1,0 +1,43 @@
+# AGENTS.md
+
+## Estado del repositorio
+- Repo inicializado: ya existe la estructura base; aún no hay suite de pruebas ni lint.
+- Proyecto: **Imperium Fitness**, app de escritorio para validar membresías de gimnasio. La carpeta del repo es `imperium-fitnes` (sin la "s" en *fitness*); no la renombres.
+
+## Stack y convenciones
+- Las carpetas y nombres de archivos deben ser en inglés. Los alias de módulos en el código también van en inglés (`theme`, `member_repository`, `membership_service`, etc.), aunque las entidades y mensajes sigan en español.
+- Python con **Tkinter** (UI) y **sqlite3** (persistencia). Solo con bibliotecas de apoyo salvo petición explícita: no agregues ORM ni frameworks.
+- Interfaz, mensajes y nombres de dominio en **español** (`miembro`, `membresia`, `asistencia`).
+- Uso de soles peruanos como moneda principal.
+- Los cambios de esquema de la BD se aplican como migración en `database/schema.py`, sin borrar `imperium_fitness.db`.
+- Entrada prevista: `main.py` en la raíz (`python main.py`). BD SQLite en un único archivo en la raíz (`imperium_fitness.db`), creada automáticamente al iniciar.
+- Dividir el proyecto en varias subcarpetas y no tener todo en main.py
+- Cuando te pida una funcionalidad que no pueda ser resuelta de una forma convencional ejm (Colocar un color a una sola columna en una tabla) en lugar de crear una nueva tabla paralela (no convencional) como en el ejemplo consultame ok.
+
+## Funcionalidad requerida
+- En la pantalla principal debe aparecer un input de búsqueda por nombre sin autocompletado; una sola tabla muestra el nombre completo en una columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
+- Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación.
+- Calendario para consultar vigencias de membresías y asistencias: no se muestra en la navegación principal; se abre desde el detalle del miembro como primera opción.
+- Alta de miembros: nombre, apellido, celular (opcional) y tipo (`estudiante` o `personal`).
+- Validación de asistencias (check-in de un miembro con membresía vigente).
+- Se podran agregar mas tipos de membresia o modificar las ya existentes
+
+## Validaciones
+- Nombres y apellidos todo en mayuscula (2 nombres, 2 apellidos como maximo) (validar)
+- El celular es opcional; si se proporciona debe tener 9 dígitos y empezar con 9.
+- Solo se crea una membresía nueva si el miembro no tiene membresía o si la existente ya expiró (`fecha_fin < hoy`).
+- En el detalle, "Marcar asistencia" se habilita solo con membresía vigente; "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
+
+## Modelo de datos mínimo
+- `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`).
+- `membresias`: id, id_miembro, fecha_inicio, fecha_fin.
+- `asistencias`: id, id_miembro, fecha_hora.
+- Regla de validación: la membresía es vigente cuando `fecha_inicio <= hoy <= fecha_fin`.
+- Membresias validas: 
+    1/2 mes (30 soles)
+    1 mes (60 soles) (40 soles estudiantes) (mas pedida)
+    3 meses (150 soles)
+    6 meses (250 soles) + 1 mes gratis
+
+## Verificación
+- Aún no hay suite de pruebas ni lint. Comprobación mínima: `python -m py_compile main.py` y ejecutar `python main.py` verificando que se crea la BD.
