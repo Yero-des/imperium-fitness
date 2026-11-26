@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from database.schema import inicializar
-from config.constants import NOMBRE_APLICACION
+from config.constants import NOMBRE_APLICACION, RUTA_ICONO, VERSION
 from ui import theme
 from ui.views.member_form import AltaMiembroView
 from ui.views.calendar import CalendarioView
@@ -19,9 +19,14 @@ class App(tk.Tk):
     def __init__(self):
         inicializar()
         super().__init__()
-        self.title(NOMBRE_APLICACION)
+        self.title(f"{NOMBRE_APLICACION} v{VERSION}")
         self.geometry("1160x740")
         self.minsize(1000, 640)
+        if RUTA_ICONO.exists():
+            try:
+                self.iconbitmap(str(RUTA_ICONO))
+            except tk.TclError:
+                pass
         theme.aplicar(self)
 
         self._construir_barra()

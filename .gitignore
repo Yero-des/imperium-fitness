@@ -1,0 +1,9 @@
+/myvenv
+/build
+/dist
+/version.txt
+/Output
+__pycache__
+*.spec
+*.iss
+*.db

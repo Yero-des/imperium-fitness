@@ -15,6 +15,8 @@
 - Cuando te pida una funcionalidad que no pueda ser resuelta de una forma convencional ejm (Colocar un color a una sola columna en una tabla) en lugar de crear una nueva tabla paralela (no convencional) como en el ejemplo consultame ok.
 - Los estilos `TCombobox` deben tener contraste alto (fondo, borde y flecha visibles); no dejarlos en gris oscuro apenas legible.
 - El orden de los tipos de membresía se edita arrastrando filas en su tabla (`ui/views/membership_types.py`) y se persiste en `tipos_membresia.orden` mediante `membership_type_repository.reordenar()`.
+- La versión se define una sola vez en `config.constants.VERSION` y se muestra en el título de la ventana. El icono es `static/image.ico`, expuesto como `RUTA_ICONO` y empaquetado por `build.py`.
+- `build.py` genera `version.txt` con los recursos de versión de Windows y llama a PyInstaller con `--version-file`. Compila en modo `onedir` en `dist/Imperium Fitness/` y escribe `installer.iss` apuntando a esa carpeta como `Source`. En el ejecutable, la BD se crea en `%APPDATA%/Imperium Fitness/` (Program Files no es escribible).
 
 ## Funcionalidad requerida
 - En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo en una columna y el inicio/fin de la última membresía en otra; al hacer clic en los encabezados se ordena por esa columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.

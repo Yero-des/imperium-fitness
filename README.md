@@ -53,7 +53,11 @@ de membresía por defecto:
 
 ```
 main.py                 entrada de la aplicación
-config/                 constantes y ruta de la base de datos
+build.py                compilación con PyInstaller; genera version.txt e installer.iss
+version.txt             recursos de versión del ejecutable (se genera)
+installer.iss           script de Inno Setup (se genera)
+static/image.ico        icono de la ventana y del ejecutable
+config/                 constantes, versión y rutas
 database/               conexión, esquema, migraciones y datos iniciales
 models/                 entidades de dominio
 repositories/           consultas SQLite
@@ -61,6 +65,21 @@ services/               validaciones y reglas de negocio
 utils/                  ayudas de fechas y formatos
 ui/                     ventana principal, estilos, widgets y vistas
 ```
+
+## Compilación e instalador
+
+Requiere PyInstaller (`python -m pip install pyinstaller`). Para generar todo:
+
+```bash
+python build.py
+```
+
+El script toma la versión de `config.constants.VERSION`, genera `version.txt`
+(con los recursos de versión de Windows), compila con `--version-file` y deja
+la carpeta en `dist/Imperium Fitness/`. También crea `installer.iss` con esa
+ruta como `Source`, listo para abrir en Inno Setup. El icono del ejecutable y
+de la ventana es `static/image.ico`. En la versión instalada la base de datos
+se crea en `%APPDATA%\Imperium Fitness\imperium_fitness.db`.
 
 ## Verificación mínima
 
