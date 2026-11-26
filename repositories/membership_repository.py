@@ -24,6 +24,18 @@ def listar_por_miembro(id_miembro: int) -> List[Membresia]:
     return [Membresia.desde_fila(fila) for fila in filas]
 
 
+def obtener_ultima(id_miembro: int) -> Optional[Membresia]:
+    """Devuelve la membresía más reciente del miembro, si tiene alguna."""
+    with obtener_conexion() as conexion:
+        fila = conexion.execute(
+            COLUMNAS
+            + " WHERE m.id_miembro = ? "
+            "ORDER BY m.fecha_inicio DESC, m.id DESC LIMIT 1",
+            (id_miembro,),
+        ).fetchone()
+    return Membresia.desde_fila(fila) if fila else None
+
+
 def obtener_vigente(id_miembro: int, fecha: str) -> Optional[Membresia]:
     with obtener_conexion() as conexion:
         fila = conexion.execute(

@@ -24,9 +24,10 @@ de membresía por defecto:
 
 - Búsqueda de miembros por **nombre y apellido completo** (p. ej. “JUAN PEREZ”)
   o por celular desde la pantalla principal, sin autocompletado. Una sola tabla
-  muestra el nombre completo en una columna,
-  sin colores por estado (colorear solo una celda exigía otra tabla y rompía el
-  acceso al detalle).
+  muestra el nombre completo en una columna y el inicio/fin de la última
+  membresía en otra, y permite ordenar haciendo clic en cualquier encabezado.
+  No aplica colores por estado (colorear solo una celda exigía otra tabla y
+  rompía el acceso al detalle).
 - Alta y edición de miembros (nombre, apellido, celular **opcional** y tipo
   `estudiante`/`personal`). Nombres y apellidos se guardan en mayúsculas,
   con máximo 2 nombres y 2 apellidos; si se ingresa celular debe tener 9 dígitos.

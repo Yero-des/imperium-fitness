@@ -6,8 +6,8 @@ from tkinter import messagebox, ttk
 from config.constants import ESTADO_SIN_MEMBRESIA, ESTADO_VENCIDO, ESTADO_VIGENTE
 from repositories import member_repository, membership_repository
 from services.membership_service import obtener_vigente
-from ui.widgets.table import crear_tabla
-from utils.dates import a_texto, hoy
+from ui.widgets.table import crear_tabla, habilitar_ordenamiento
+from utils.dates import a_texto, formatear_fecha, hoy
 
 
 class InicioView(ttk.Frame):
@@ -43,12 +43,19 @@ class InicioView(ttk.Frame):
 
         marco, self.tabla = crear_tabla(
             self,
-            ("Miembro", "Celular", "Tipo", "Estado"),
-            (340, 150, 120, 150),
+            ("Miembro", "Celular", "Tipo", "Estado", "Última membresía"),
+            (300, 140, 110, 130, 230),
             altura=15,
         )
         marco.pack(fill=tk.BOTH, expand=True)
         self.tabla.bind("<Double-1>", self._doble_clic)
+        self._claves_orden = {}
+        self._aplicar_orden = habilitar_ordenamiento(
+            self.tabla,
+            obtener_clave=lambda iid, columna: self._claves_orden.get(iid, {}).get(
+                columna, ""
+            ),
+        )
 
         acciones = ttk.Frame(self)
         acciones.pack(fill=tk.X, pady=(10, 0))
@@ -58,6 +65,7 @@ class InicioView(ttk.Frame):
     def refrescar(self):
         for elemento in self.tabla.get_children():
             self.tabla.delete(elemento)
+        self._claves_orden.clear()
 
         termino = self.variable.get().strip()
         miembros = (
@@ -68,27 +76,44 @@ class InicioView(ttk.Frame):
 
         for miembro in miembros:
             membresia = obtener_vigente(miembro.id, fecha)
+            ultima = membership_repository.obtener_ultima(miembro.id)
             if membresia is not None:
                 estado = ESTADO_VIGENTE
                 vigentes += 1
-            elif membership_repository.tiene_alguna(miembro.id):
+            elif ultima is not None:
                 estado = ESTADO_VENCIDO
             else:
                 estado = ESTADO_SIN_MEMBRESIA
 
+            ultima_texto = (
+                f"{formatear_fecha(ultima.fecha_inicio)} - "
+                f"{formatear_fecha(ultima.fecha_fin)}"
+                if ultima is not None
+                else "-"
+            )
+            iid = str(miembro.id)
+            self._claves_orden[iid] = {
+                "Miembro": miembro.nombre_completo.casefold(),
+                "Celular": miembro.celular or "",
+                "Tipo": miembro.tipo,
+                "Estado": estado,
+                "Última membresía": ultima.fecha_inicio if ultima else "",
+            }
             self.tabla.insert(
-                "", tk.END, iid=str(miembro.id),
+                "", tk.END, iid=iid,
                 values=(
                     miembro.nombre_completo,
                     miembro.celular or "-",
                     miembro.tipo.capitalize(),
                     estado,
+                    ultima_texto,
                 ),
             )
 
         self.etiqueta_resumen.configure(
             text=f"{len(miembros)} miembros  •  {vigentes} vigentes hoy"
         )
+        self._aplicar_orden()
 
     def _limpiar(self):
         self.variable.set("")

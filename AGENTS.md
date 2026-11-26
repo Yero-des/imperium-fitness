@@ -17,7 +17,7 @@
 - El orden de los tipos de membresía se edita arrastrando filas en su tabla (`ui/views/membership_types.py`) y se persiste en `tipos_membresia.orden` mediante `membership_type_repository.reordenar()`.
 
 ## Funcionalidad requerida
-- En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo en una columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
+- En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo en una columna y el inicio/fin de la última membresía en otra; al hacer clic en los encabezados se ordena por esa columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
 - Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación.
 - Calendario para consultar vigencias de membresías y asistencias: no se muestra en la navegación principal ni en el detalle del miembro (la opción del detalle fue eliminada a pedido).
 - Alta de miembros: nombre, apellido, celular (opcional) y tipo (`estudiante` o `personal`).
