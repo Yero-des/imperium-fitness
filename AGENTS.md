@@ -13,6 +13,8 @@
 - Entrada prevista: `main.py` en la raíz (`python main.py`). BD SQLite en un único archivo en la raíz (`imperium_fitness.db`), creada automáticamente al iniciar.
 - Dividir el proyecto en varias subcarpetas y no tener todo en main.py
 - Cuando te pida una funcionalidad que no pueda ser resuelta de una forma convencional ejm (Colocar un color a una sola columna en una tabla) en lugar de crear una nueva tabla paralela (no convencional) como en el ejemplo consultame ok.
+- Los estilos `TCombobox` deben tener contraste alto (fondo, borde y flecha visibles); no dejarlos en gris oscuro apenas legible.
+- El orden de los tipos de membresía se edita arrastrando filas en su tabla (`ui/views/membership_types.py`) y se persiste en `tipos_membresia.orden` mediante `membership_type_repository.reordenar()`.
 
 ## Funcionalidad requerida
 - En la pantalla principal debe aparecer un input de búsqueda por nombre sin autocompletado; una sola tabla muestra el nombre completo en una columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
@@ -21,6 +23,7 @@
 - Alta de miembros: nombre, apellido, celular (opcional) y tipo (`estudiante` o `personal`).
 - Validación de asistencias (check-in de un miembro con membresía vigente).
 - Se podran agregar mas tipos de membresia o modificar las ya existentes
+- El orden de los tipos de membresía se define con drag & drop en su tabla y se respeta en el combobox “Tipo:” del diálogo de nueva membresía.
 
 ## Validaciones
 - Nombres y apellidos todo en mayuscula (2 nombres, 2 apellidos como maximo) (validar)
@@ -30,6 +33,7 @@
 
 ## Modelo de datos mínimo
 - `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`).
+- `tipos_membresia`: id, nombre, duracion_dias, precio, precio_estudiante, descripcion, activa, `orden` (posición elegida con drag & drop).
 - `membresias`: id, id_miembro, fecha_inicio, fecha_fin.
 - `asistencias`: id, id_miembro, fecha_hora.
 - Regla de validación: la membresía es vigente cuando `fecha_inicio <= hoy <= fecha_fin`.

@@ -13,6 +13,7 @@ class TipoMembresia:
     descripcion: str = ""
     activa: bool = True
     id: Optional[int] = None
+    orden: int = 0
 
     def precio_para(self, tipo_miembro: str) -> float:
         """Precio aplicable según el tipo de miembro."""
@@ -22,14 +23,16 @@ class TipoMembresia:
 
     @classmethod
     def desde_fila(cls, fila) -> "TipoMembresia":
+        datos = dict(fila)
         return cls(
-            id=fila["id"],
-            nombre=fila["nombre"],
-            duracion_dias=fila["duracion_dias"],
-            precio=fila["precio"],
-            precio_estudiante=fila["precio_estudiante"],
-            descripcion=fila["descripcion"] or "",
-            activa=bool(fila["activa"]),
+            id=datos["id"],
+            nombre=datos["nombre"],
+            duracion_dias=datos["duracion_dias"],
+            precio=datos["precio"],
+            precio_estudiante=datos["precio_estudiante"],
+            descripcion=datos["descripcion"] or "",
+            activa=bool(datos["activa"]),
+            orden=datos.get("orden") or 0,
         )
 
 

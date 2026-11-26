@@ -3,10 +3,10 @@
 from database.connection import obtener_conexion
 
 TIPOS_POR_DEFECTO = (
-    ("1/2 mes", 15, 30.0, None, "15 días", 1),
-    ("1 mes", 30, 60.0, 40.0, "La más pedida", 1),
-    ("3 meses", 90, 150.0, None, "", 1),
-    ("6 meses + 1 mes gratis", 210, 250.0, None, "6 meses pagados + 1 mes gratis", 1),
+    ("1/2 mes", 15, 30.0, None, "15 días", 1, 1),
+    ("1 mes", 30, 60.0, 40.0, "La más pedida", 1, 2),
+    ("3 meses", 90, 150.0, None, "", 1, 3),
+    ("6 meses + 1 mes gratis", 210, 250.0, None, "6 meses pagados + 1 mes gratis", 1, 4),
 )
 
 ESQUEMA_SQL = """
@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS tipos_membresia (
     precio REAL NOT NULL CHECK (precio >= 0),
     precio_estudiante REAL CHECK (precio_estudiante IS NULL OR precio_estudiante >= 0),
     descripcion TEXT NOT NULL DEFAULT '',
-    activa INTEGER NOT NULL DEFAULT 1
+    activa INTEGER NOT NULL DEFAULT 1,
+    orden INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS membresias (
@@ -86,16 +87,47 @@ def _migrar_celular_opcional(conexion):
     conexion.execute("PRAGMA foreign_keys = ON")
 
 
+def _asignar_orden_actual(conexion):
+    """Numera los tipos siguiendo el orden que tenían antes de la migración."""
+    filas = conexion.execute(
+        "SELECT id FROM tipos_membresia ORDER BY duracion_dias, id"
+    ).fetchall()
+    conexion.executemany(
+        "UPDATE tipos_membresia SET orden = ? WHERE id = ?",
+        [(indice, fila["id"]) for indice, fila in enumerate(filas, start=1)],
+    )
+
+
+def _migrar_orden_tipos(conexion):
+    """Agrega `orden` a bases existentes sin perder el orden previo."""
+    columnas = {
+        fila["name"]
+        for fila in conexion.execute("PRAGMA table_info(tipos_membresia)")
+    }
+    if "orden" not in columnas:
+        conexion.execute(
+            "ALTER TABLE tipos_membresia "
+            "ADD COLUMN orden INTEGER NOT NULL DEFAULT 0"
+        )
+        _asignar_orden_actual(conexion)
+    elif not conexion.execute(
+        "SELECT 1 FROM tipos_membresia WHERE orden > 0 LIMIT 1"
+    ).fetchone():
+        _asignar_orden_actual(conexion)
+
+
 def inicializar():
     """Crea las tablas (si no existen), migra y siembra los tipos iniciales."""
     with obtener_conexion() as conexion:
         conexion.executescript(ESQUEMA_SQL)
         _migrar_celular_opcional(conexion)
+        _migrar_orden_tipos(conexion)
         conexion.executemany(
             """
             INSERT OR IGNORE INTO tipos_membresia
-                (nombre, duracion_dias, precio, precio_estudiante, descripcion, activa)
-            VALUES (?, ?, ?, ?, ?, ?)
+                (nombre, duracion_dias, precio, precio_estudiante, descripcion,
+                 activa, orden)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             TIPOS_POR_DEFECTO,
         )

@@ -37,7 +37,10 @@ de membresía por defecto:
   confirmación desde el detalle.
 - Registro de membresías con cálculo automático de la fecha de fin según el tipo.
   Solo se permite si el miembro no tiene membresía o si la anterior ya expiró.
-- Alta y modificación de tipos de membresía.
+- Alta y modificación de tipos de membresía. Puede arrastrar las filas de la tabla
+  para cambiar su orden; se guarda en la base de datos y el combobox “Tipo:” del
+  alta de membresía muestra los tipos en ese mismo orden. Los combobox usan un
+  fondo, borde y flecha con contraste alto.
 - Calendario mensual que resalta días con membresías vigentes o asistencias y
   permite consultar el detalle de cualquier fecha. Se abre desde el detalle del
   miembro (primera opción), no desde la navegación principal.

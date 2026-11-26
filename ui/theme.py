@@ -14,6 +14,9 @@ ACENTO_OSCERO = "#9C7F22"
 VERDE = "#4CC38A"
 VERDE_OSCURO = "#2E5D4A"
 ROJO = "#E5484D"
+COMBO_FONDO = "#2E3648"
+COMBO_BORDE = "#5A667C"
+COMBO_FLECHA = ACENTO_CLARO
 
 
 def aplicar(raiz: tk.Tk) -> None:
@@ -69,8 +72,20 @@ def aplicar(raiz: tk.Tk) -> None:
                foreground=[("disabled", TEXTO_SUAVE)])
 
     estilo.configure("TEntry", fieldbackground=PANEL, foreground=TEXTO, padding=5)
-    estilo.configure("TCombobox", fieldbackground=PANEL, foreground=TEXTO,
-                     background=PANEL_CLARO, padding=4)
+    estilo.configure(
+        "TCombobox", fieldbackground=COMBO_FONDO, foreground=TEXTO,
+        background=COMBO_BORDE, bordercolor=COMBO_BORDE,
+        arrowcolor=COMBO_FLECHA, arrowsize=14, padding=6,
+    )
+    estilo.map(
+        "TCombobox",
+        fieldbackground=[("readonly", COMBO_FONDO), ("disabled", PANEL)],
+        foreground=[("disabled", TEXTO_SUAVE)],
+        bordercolor=[("focus", ACENTO)],
+        arrowcolor=[("active", ACENTO)],
+    )
+    estilo.configure("ComboboxPopdownFrame", background=COMBO_FONDO,
+                     bordercolor=COMBO_BORDE, relief="flat")
     estilo.configure("TCheckbutton", background=PANEL, foreground=TEXTO)
 
     estilo.configure("TNotebook", background=FONDO, borderwidth=0)

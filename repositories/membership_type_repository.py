@@ -10,7 +10,7 @@ def listar(solo_activas: bool = False) -> List[TipoMembresia]:
     sql = "SELECT * FROM tipos_membresia"
     if solo_activas:
         sql += " WHERE activa = 1"
-    sql += " ORDER BY duracion_dias, id"
+    sql += " ORDER BY orden, id"
     with obtener_conexion() as conexion:
         filas = conexion.execute(sql).fetchall()
     return [TipoMembresia.desde_fila(fila) for fila in filas]
@@ -26,11 +26,15 @@ def obtener(id_tipo: int) -> Optional[TipoMembresia]:
 
 def crear(tipo: TipoMembresia) -> int:
     with obtener_conexion() as conexion:
+        orden = conexion.execute(
+            "SELECT COALESCE(MAX(orden), 0) + 1 FROM tipos_membresia"
+        ).fetchone()[0]
         cursor = conexion.execute(
             """
             INSERT INTO tipos_membresia
-                (nombre, duracion_dias, precio, precio_estudiante, descripcion, activa)
-            VALUES (?, ?, ?, ?, ?, ?)
+                (nombre, duracion_dias, precio, precio_estudiante, descripcion,
+                 activa, orden)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 tipo.nombre,
@@ -39,9 +43,19 @@ def crear(tipo: TipoMembresia) -> int:
                 tipo.precio_estudiante,
                 tipo.descripcion,
                 int(tipo.activa),
+                orden,
             ),
         )
     return cursor.lastrowid
+
+
+def reordenar(ids: List[int]) -> None:
+    """Guarda el orden de los tipos tal como aparecen en la tabla."""
+    with obtener_conexion() as conexion:
+        conexion.executemany(
+            "UPDATE tipos_membresia SET orden = ? WHERE id = ?",
+            [(indice, id_tipo) for indice, id_tipo in enumerate(ids, start=1)],
+        )
 
 
 def actualizar(tipo: TipoMembresia) -> None:

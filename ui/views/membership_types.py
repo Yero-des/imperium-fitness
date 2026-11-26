@@ -35,7 +35,12 @@ class TiposMembresiaView(ttk.Frame):
             text=(f"Precios en soles peruanos ({MONEDA}). Puede agregar tipos "
                   "nuevos o modificar los existentes."),
             style="Subtitulo.TLabel",
-        ).pack(anchor=tk.W, pady=(0, 14))
+        ).pack(anchor=tk.W, pady=(0, 4))
+        ttk.Label(
+            self,
+            text="Arrastre una fila para cambiar el orden; se guarda automáticamente.",
+            style="Subtitulo.TLabel",
+        ).pack(anchor=tk.W, pady=(0, 10))
 
         cuerpo = ttk.Frame(self)
         cuerpo.pack(fill=tk.BOTH, expand=True)
@@ -50,6 +55,11 @@ class TiposMembresiaView(ttk.Frame):
         )
         marco.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.tabla.bind("<<TreeviewSelect>>", self._al_seleccionar)
+        self._fila_arrastrada = None
+        self._arrastre_movido = False
+        self.tabla.bind("<ButtonPress-1>", self._iniciar_arrastre)
+        self.tabla.bind("<B1-Motion>", self._mover_arrastre)
+        self.tabla.bind("<ButtonRelease-1>", self._terminar_arrastre)
 
         derecha = ttk.LabelFrame(cuerpo, text=" Datos del tipo ")
         derecha.pack(side=tk.RIGHT, fill=tk.Y, padx=4, pady=4)
@@ -108,6 +118,42 @@ class TiposMembresiaView(ttk.Frame):
                     "Activa" if tipo.activa else "Inactiva",
                 ),
             )
+
+    def _iniciar_arrastre(self, evento):
+        self._fila_arrastrada = self.tabla.identify_row(evento.y)
+        self._arrastre_movido = False
+        if self._fila_arrastrada:
+            self.tabla.selection_set(self._fila_arrastrada)
+            self.tabla.configure(cursor="fleur")
+
+    def _mover_arrastre(self, evento):
+        origen = self._fila_arrastrada
+        if not origen:
+            return
+        destino = self.tabla.identify_row(evento.y)
+        if not destino or destino == origen:
+            return
+        indice = self.tabla.index(destino)
+        valores = self.tabla.item(origen, "values")
+        self.tabla.delete(origen)
+        self.tabla.insert("", indice, iid=origen, values=valores)
+        self.tabla.selection_set(origen)
+        self._arrastre_movido = True
+        return "break"
+
+    def _terminar_arrastre(self, evento=None):
+        if not self._fila_arrastrada:
+            return
+        fila = self._fila_arrastrada
+        self._fila_arrastrada = None
+        self.tabla.configure(cursor="")
+        if not self._arrastre_movido:
+            return
+        self._arrastre_movido = False
+        ids = [int(iid) for iid in self.tabla.get_children()]
+        membership_type_repository.reordenar(ids)
+        self.refrescar()
+        self.tabla.selection_set(str(fila))
 
     def _al_seleccionar(self, evento=None):
         seleccion = self.tabla.selection()
