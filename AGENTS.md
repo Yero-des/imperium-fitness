@@ -17,9 +17,9 @@
 - El orden de los tipos de membresía se edita arrastrando filas en su tabla (`ui/views/membership_types.py`) y se persiste en `tipos_membresia.orden` mediante `membership_type_repository.reordenar()`.
 
 ## Funcionalidad requerida
-- En la pantalla principal debe aparecer un input de búsqueda por nombre sin autocompletado; una sola tabla muestra el nombre completo en una columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
+- En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo en una columna. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
 - Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación.
-- Calendario para consultar vigencias de membresías y asistencias: no se muestra en la navegación principal; se abre desde el detalle del miembro como primera opción.
+- Calendario para consultar vigencias de membresías y asistencias: no se muestra en la navegación principal ni en el detalle del miembro (la opción del detalle fue eliminada a pedido).
 - Alta de miembros: nombre, apellido, celular (opcional) y tipo (`estudiante` o `personal`).
 - Validación de asistencias (check-in de un miembro con membresía vigente).
 - Se podran agregar mas tipos de membresia o modificar las ya existentes
@@ -29,7 +29,7 @@
 - Nombres y apellidos todo en mayuscula (2 nombres, 2 apellidos como maximo) (validar)
 - El celular es opcional; si se proporciona debe tener 9 dígitos y empezar con 9.
 - Solo se crea una membresía nueva si el miembro no tiene membresía o si la existente ya expiró (`fecha_fin < hoy`).
-- En el detalle, "Marcar asistencia" se habilita solo con membresía vigente; "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
+- En el detalle, "Marcar asistencia" (estilo `Acento.TButton`) se habilita solo con membresía vigente y cuando el miembro aún no registró asistencia hoy; una sola asistencia por día. "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
 
 ## Modelo de datos mínimo
 - `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`).

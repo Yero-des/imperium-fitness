@@ -26,9 +26,13 @@ def registrar_checkin(id_miembro: int) -> ResultadoCheckIn:
             "Acceso denegado: el miembro no tiene una membresía vigente hoy.",
         )
 
-    ya_registro = attendance_repository.ya_registro_hoy(id_miembro, fecha)
+    if attendance_repository.ya_registro_hoy(id_miembro, fecha):
+        return ResultadoCheckIn(
+            False,
+            "El miembro ya registró asistencia hoy. "
+            "Solo se permite una asistencia por día.",
+            membresia,
+        )
+
     attendance_repository.registrar(id_miembro)
-    mensaje = "Asistencia registrada correctamente."
-    if ya_registro:
-        mensaje += " (Ya había registrado una asistencia hoy.)"
-    return ResultadoCheckIn(True, mensaje, membresia)
+    return ResultadoCheckIn(True, "Asistencia registrada correctamente.", membresia)

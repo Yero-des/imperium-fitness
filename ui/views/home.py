@@ -1,4 +1,4 @@
-"""Pantalla principal: búsqueda con autocompletado y listado de miembros."""
+"""Pantalla principal: búsqueda por nombre completo y listado de miembros."""
 
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -26,7 +26,7 @@ class InicioView(ttk.Frame):
         self.etiqueta_resumen.pack(side=tk.RIGHT, pady=8)
 
         buscador = ttk.LabelFrame(
-            self, text=" Buscar por nombre, apellido o celular "
+            self, text=" Buscar por nombre y apellido completo o celular "
         )
         buscador.pack(fill=tk.X, pady=(0, 12))
         ttk.Label(buscador, text="Miembro:").pack(

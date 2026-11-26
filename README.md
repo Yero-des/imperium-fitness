@@ -22,17 +22,20 @@ de membresía por defecto:
 
 ## Funcionalidades
 
-- Búsqueda de miembros por nombre, apellido o celular desde la pantalla principal,
-  sin autocompletado. Una sola tabla muestra el nombre completo en una columna,
+- Búsqueda de miembros por **nombre y apellido completo** (p. ej. “JUAN PEREZ”)
+  o por celular desde la pantalla principal, sin autocompletado. Una sola tabla
+  muestra el nombre completo en una columna,
   sin colores por estado (colorear solo una celda exigía otra tabla y rompía el
   acceso al detalle).
 - Alta y edición de miembros (nombre, apellido, celular **opcional** y tipo
   `estudiante`/`personal`). Nombres y apellidos se guardan en mayúsculas,
   con máximo 2 nombres y 2 apellidos; si se ingresa celular debe tener 9 dígitos.
 - Detalle del miembro con estado de su membresía, historial y **check-in**
-  (solo se permite si `fecha_inicio <= hoy <= fecha_fin`). El botón de asistencia
-  se habilita solo con membresía vigente y el de nueva membresía solo cuando no
-  hay membresía vigente ni futura.
+  (solo se permite si `fecha_inicio <= hoy <= fecha_fin`). El botón “Marcar
+  asistencia” usa el estilo dorado `Acento.TButton` y se habilita solo con
+  membresía vigente y si el miembro aún no marcó asistencia hoy: se permite una
+  sola asistencia por día. El de nueva membresía solo se habilita cuando no hay
+  membresía vigente ni futura.
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Registro de membresías con cálculo automático de la fecha de fin según el tipo.
@@ -42,8 +45,8 @@ de membresía por defecto:
   alta de membresía muestra los tipos en ese mismo orden. Los combobox usan un
   fondo, borde y flecha con contraste alto.
 - Calendario mensual que resalta días con membresías vigentes o asistencias y
-  permite consultar el detalle de cualquier fecha. Se abre desde el detalle del
-  miembro (primera opción), no desde la navegación principal.
+  permite consultar el detalle de cualquier fecha. No aparece en la navegación
+  principal ni en el detalle del miembro (la opción del detalle se eliminó).
 
 ## Estructura
 

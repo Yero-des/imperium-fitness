@@ -15,15 +15,17 @@ def listar() -> List[Miembro]:
 
 
 def buscar(termino: str) -> List[Miembro]:
-    patron = f"%{termino.strip()}%"
+    """Busca por nombre completo (nombre y apellido juntos) o por celular."""
+    palabras = [palabra for palabra in termino.split() if palabra]
+    patron = "%" + "%".join(palabras) + "%" if palabras else "%"
     with obtener_conexion() as conexion:
         filas = conexion.execute(
             """
             SELECT * FROM miembros
-            WHERE nombre LIKE ? OR apellido LIKE ? OR celular LIKE ?
+            WHERE (nombre || ' ' || apellido) LIKE ? OR celular LIKE ?
             ORDER BY apellido, nombre, id
             """,
-            (patron, patron, patron),
+            (patron, patron),
         ).fetchall()
     return [Miembro.desde_fila(fila) for fila in filas]
 

@@ -42,12 +42,11 @@ class DetalleMiembroView(ttk.Frame):
 
         acciones = ttk.Frame(self)
         acciones.pack(fill=tk.X, pady=(0, 12))
-        ttk.Button(acciones, text="Calendario", style="Acento.TButton",
-                   command=self._ver_calendario).pack(side=tk.LEFT, padx=(0, 6))
         self.boton_asistencia = ttk.Button(
-            acciones, text="Marcar asistencia", command=self._marcar_asistencia
+            acciones, text="Marcar asistencia", style="Acento.TButton",
+            command=self._marcar_asistencia,
         )
-        self.boton_asistencia.pack(side=tk.LEFT, padx=6)
+        self.boton_asistencia.pack(side=tk.LEFT, padx=(0, 6))
         self.boton_membresia = ttk.Button(
             acciones, text="Nueva membresía", command=self._nueva_membresia
         )
@@ -106,8 +105,15 @@ class DetalleMiembroView(ttk.Frame):
         self.etiqueta_estado.configure(text=estado, foreground=color)
 
         fecha_actual = a_texto(hoy())
+        ya_registro = attendance_repository.ya_registro_hoy(
+            self.miembro.id, fecha_actual
+        )
         self.boton_asistencia.configure(
-            state=tk.NORMAL if vigente is not None else tk.DISABLED
+            state=(
+                tk.NORMAL
+                if vigente is not None and not ya_registro
+                else tk.DISABLED
+            )
         )
         self.boton_membresia.configure(
             state=(
@@ -181,6 +187,3 @@ class DetalleMiembroView(ttk.Frame):
             parent=self,
         )
         self.app.mostrar("inicio")
-
-    def _ver_calendario(self):
-        self.app.mostrar("calendario", id_miembro=self.miembro.id)
