@@ -52,6 +52,17 @@ def listar_por_fecha(fecha: str, id_miembro: Optional[int] = None) -> List[Asist
     return [Asistencia.desde_fila(fila) for fila in filas]
 
 
+def ids_con_asistencia(fecha: str) -> set:
+    """Devuelve los ids de miembros que registraron asistencia en `fecha`."""
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            """SELECT DISTINCT id_miembro FROM asistencias
+               WHERE date(fecha_hora) = ?""",
+            (fecha,),
+        ).fetchall()
+    return {fila["id_miembro"] for fila in filas}
+
+
 def ya_registro_hoy(id_miembro: int, fecha: str) -> bool:
     with obtener_conexion() as conexion:
         fila = conexion.execute(

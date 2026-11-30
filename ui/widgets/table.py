@@ -21,16 +21,26 @@ def crear_tabla(padre, columnas, anchos=None, altura=12):
     return marco, tabla
 
 
-def habilitar_ordenamiento(tabla, obtener_clave=None):
+def habilitar_ordenamiento(
+    tabla, obtener_clave=None, estado_inicial=None, guardar_orden=None
+):
     """
     Permite ordenar haciendo clic en los encabezados.
 
     `obtener_clave(iid, columna)` puede devolver un valor crudo para ordenar
     (por ejemplo una fecha ISO) cuando el texto mostrado no es ordenable.
-    Devuelve una función para reaplicar el último orden tras recargar filas.
+    `estado_inicial` es una tupla (columna, ascendente) ya persistida.
+    `guardar_orden(columna, ascendente)` se llama cuando el usuario cambia el
+    orden. Devuelve una función para reaplicarlo tras recargar filas.
     """
     base = {columna: tabla.heading(columna, "text") for columna in tabla["columns"]}
     estado = {"columna": None, "ascendente": True}
+
+    if estado_inicial:
+        columna, ascendente = estado_inicial
+        if columna in base:
+            estado["columna"] = columna
+            estado["ascendente"] = bool(ascendente)
 
     def valor(iid, columna):
         if obtener_clave is not None:
@@ -58,7 +68,10 @@ def habilitar_ordenamiento(tabla, obtener_clave=None):
         )
         estado["columna"] = columna
         aplicar()
+        if guardar_orden is not None:
+            guardar_orden(columna, estado["ascendente"])
 
     for columna in base:
         tabla.heading(columna, command=lambda col=columna: ordenar(col))
+    aplicar()
     return aplicar

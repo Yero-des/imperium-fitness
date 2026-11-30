@@ -1,13 +1,31 @@
 """Pantalla principal: búsqueda por nombre completo y listado de miembros."""
 
+import json
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from config.constants import ESTADO_SIN_MEMBRESIA, ESTADO_VENCIDO, ESTADO_VIGENTE
-from repositories import member_repository, membership_repository
+from repositories import (
+    attendance_repository,
+    member_repository,
+    membership_repository,
+    preference_repository,
+)
 from services.membership_service import obtener_vigente
 from ui.widgets.table import crear_tabla, habilitar_ordenamiento
 from utils.dates import a_texto, formatear_fecha, hoy
+
+CLAVE_ORDEN = "orden_tabla_miembros"
+CHECK_ASISTENCIA = "✓"
+SIN_ASISTENCIA = ""
+
+
+def _orden_guardado():
+    try:
+        datos = json.loads(preference_repository.obtener(CLAVE_ORDEN, "{}"))
+    except (TypeError, ValueError):
+        return None, True
+    return datos.get("columna"), bool(datos.get("ascendente", True))
 
 
 class InicioView(ttk.Frame):
@@ -43,18 +61,24 @@ class InicioView(ttk.Frame):
 
         marco, self.tabla = crear_tabla(
             self,
-            ("Miembro", "Celular", "Tipo", "Estado", "Última membresía"),
-            (300, 140, 110, 130, 230),
+            (
+                "Miembro", "Celular", "Tipo", "Estado", "Asistencia",
+                "Última membresía",
+            ),
+            (270, 130, 100, 120, 100, 220),
             altura=15,
         )
         marco.pack(fill=tk.BOTH, expand=True)
         self.tabla.bind("<Double-1>", self._doble_clic)
         self._claves_orden = {}
+        columna, ascendente = _orden_guardado()
         self._aplicar_orden = habilitar_ordenamiento(
             self.tabla,
             obtener_clave=lambda iid, columna: self._claves_orden.get(iid, {}).get(
                 columna, ""
             ),
+            estado_inicial=(columna, ascendente),
+            guardar_orden=self._guardar_orden,
         )
 
         acciones = ttk.Frame(self)
@@ -72,6 +96,7 @@ class InicioView(ttk.Frame):
             member_repository.buscar(termino) if termino else member_repository.listar()
         )
         fecha = a_texto(hoy())
+        asistentes_hoy = attendance_repository.ids_con_asistencia(fecha)
         vigentes = 0
 
         for miembro in miembros:
@@ -85,6 +110,7 @@ class InicioView(ttk.Frame):
             else:
                 estado = ESTADO_SIN_MEMBRESIA
 
+            con_asistencia = miembro.id in asistentes_hoy
             ultima_texto = (
                 f"{formatear_fecha(ultima.fecha_inicio)} - "
                 f"{formatear_fecha(ultima.fecha_fin)}"
@@ -97,6 +123,7 @@ class InicioView(ttk.Frame):
                 "Celular": miembro.celular or "",
                 "Tipo": miembro.tipo,
                 "Estado": estado,
+                "Asistencia": "1" if con_asistencia else "0",
                 "Última membresía": ultima.fecha_inicio if ultima else "",
             }
             self.tabla.insert(
@@ -106,6 +133,7 @@ class InicioView(ttk.Frame):
                     miembro.celular or "-",
                     miembro.tipo.capitalize(),
                     estado,
+                    CHECK_ASISTENCIA if con_asistencia else SIN_ASISTENCIA,
                     ultima_texto,
                 ),
             )
@@ -114,6 +142,12 @@ class InicioView(ttk.Frame):
             text=f"{len(miembros)} miembros  •  {vigentes} vigentes hoy"
         )
         self._aplicar_orden()
+
+    def _guardar_orden(self, columna, ascendente):
+        preference_repository.guardar(
+            CLAVE_ORDEN,
+            json.dumps({"columna": columna, "ascendente": ascendente}),
+        )
 
     def _limpiar(self):
         self.variable.set("")

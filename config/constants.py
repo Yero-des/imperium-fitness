@@ -6,7 +6,7 @@ from pathlib import Path
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 NOMBRE_APLICACION = "Imperium Fitness"
-VERSION = "1.0.7"
+VERSION = "1.1.0"
 MONEDA = "S/"
 
 TIPO_ESTUDIANTE = "estudiante"
@@ -36,6 +36,7 @@ def _ruta_recurso(nombre: str) -> Path:
 
 
 RUTA_ICONO = _ruta_recurso("static/image.ico")
+RUTA_CALENDARIO = _ruta_recurso("static/calendar.png")
 
 if _es_ejecutable():
     # Program Files no es escribible: la BD vive en %APPDATA% en el instalador.

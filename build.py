@@ -22,6 +22,11 @@ VERSION = constants.VERSION
 ICONO = RAIZ / "static" / "image.ico"
 if not ICONO.exists():
     ICONO = RAIZ / "image.ico"
+RECURSOS = (
+    ICONO,
+    RAIZ / "static" / "calendar.svg",
+    RAIZ / "static" / "calendar.png",
+)
 DIST = RAIZ / "dist"
 BUILD = RAIZ / "build"
 ARCHIVO_VERSION = RAIZ / "version.txt"
@@ -122,8 +127,11 @@ def main():
             str(ICONO),
             "--version-file",
             str(ARCHIVO_VERSION),
-            "--add-data",
-            f"{ICONO}{os.pathsep}static",
+            *[
+                opcion
+                for recurso in RECURSOS
+                for opcion in ("--add-data", f"{recurso}{os.pathsep}static")
+            ],
             "--distpath",
             str(DIST),
             "--workpath",

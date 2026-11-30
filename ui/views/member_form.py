@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from config.constants import TIPOS_MIEMBRO
+from config.constants import TIPO_PERSONAL, TIPOS_MIEMBRO
 from models.member import Miembro
 from repositories import member_repository
 from services import validation
@@ -19,7 +19,7 @@ class AltaMiembroView(ttk.Frame):
             "nombre": tk.StringVar(),
             "apellido": tk.StringVar(),
             "celular": tk.StringVar(),
-            "tipo": tk.StringVar(value=TIPOS_MIEMBRO[0]),
+            "tipo": tk.StringVar(value=TIPO_PERSONAL),
         }
         self._construir()
         if self.original is not None:
@@ -56,7 +56,7 @@ class AltaMiembroView(ttk.Frame):
                     formulario, textvariable=self.vars[clave],
                     values=list(TIPOS_MIEMBRO), state="readonly", width=32,
                 )
-                control.current(0)
+                control.current(TIPOS_MIEMBRO.index(TIPO_PERSONAL))
             else:
                 control = ttk.Entry(formulario, textvariable=self.vars[clave], width=36)
             control.grid(row=fila, column=1, sticky=tk.W, pady=9)

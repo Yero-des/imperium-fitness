@@ -51,6 +51,11 @@ CREATE INDEX IF NOT EXISTS idx_membresias_vigencia ON membresias(id_miembro, fec
 CREATE INDEX IF NOT EXISTS idx_membresias_fecha ON membresias(fecha_inicio, fecha_fin);
 CREATE INDEX IF NOT EXISTS idx_asistencias_miembro ON asistencias(id_miembro, fecha_hora);
 CREATE INDEX IF NOT EXISTS idx_asistencias_fecha ON asistencias(fecha_hora);
+
+CREATE TABLE IF NOT EXISTS preferencias (
+    clave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+);
 """
 
 

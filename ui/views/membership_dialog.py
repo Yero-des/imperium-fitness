@@ -7,6 +7,7 @@ from config.constants import MONEDA
 from ui import theme
 from repositories import membership_type_repository
 from services import membership_service
+from ui.widgets.date_picker import abrir_calendario, cargar_icono_calendario
 from utils.dates import (
     a_texto,
     desde_texto,
@@ -69,10 +70,74 @@ class DialogoMembresia(tk.Toplevel):
         ttk.Label(marco, text="Fecha de inicio:").grid(
             row=1, column=0, sticky=tk.W, padx=(14, 8), pady=10
         )
-        entrada_fecha = ttk.Entry(marco, textvariable=self.variable_fecha, width=20)
-        entrada_fecha.grid(row=1, column=1, sticky=tk.W, pady=10)
+        fecha_frame = ttk.Frame(marco)
+        fecha_frame.grid(row=1, column=1, sticky=tk.W, pady=10)
+        estilo = ttk.Style(self)
+        borde_blanco = "#FFFFFF"
+        estilo.configure(
+            "Fecha.TEntry",
+            fieldbackground=theme.PANEL,
+            foreground=theme.TEXTO,
+            bordercolor=borde_blanco,
+            borderwidth=1,
+            relief="solid",
+            padding=6,
+        )
+        estilo.configure(
+            "IconoCalendario.TButton",
+            background=theme.PANEL,
+            foreground=theme.TEXTO,
+            bordercolor=borde_blanco,
+            borderwidth=1,
+            relief="solid",
+            padding=(8, 0),
+        )
+        estilo.map(
+            "IconoCalendario.TButton",
+            background=[("active", theme.PANEL_CLARO),
+                        ("disabled", theme.PANEL)],
+        )
+        entrada_fecha = ttk.Entry(
+            fecha_frame, textvariable=self.variable_fecha, width=20,
+            style="Fecha.TEntry",
+        )
+        entrada_fecha.pack(side=tk.LEFT, padx=0, pady=0)
         entrada_fecha.bind("<KeyRelease>",
                            lambda evento: self._actualizar_resumen())
+
+        self.icono_calendario = cargar_icono_calendario()
+        boton_calendario = ttk.Button(
+            fecha_frame, image=self.icono_calendario,
+            style="IconoCalendario.TButton",
+            command=lambda: abrir_calendario(
+                self, self.variable_fecha, self._actualizar_resumen
+            ),
+        )
+        boton_calendario.pack(side=tk.LEFT, padx=0, pady=0)
+
+        # Iguala la altura del botón a la del campo para que los bordes
+        # blancos queden alineados sin separación entre ambos controles.
+        superior = inferior = 0
+        for _ in range(4):
+            estilo.configure(
+                "IconoCalendario.TButton", padding=(8, superior, 8, inferior)
+            )
+            entrada_fecha.update_idletasks()
+            boton_calendario.update_idletasks()
+            diferencia = (
+                entrada_fecha.winfo_reqheight()
+                - boton_calendario.winfo_reqheight()
+            )
+            if diferencia == 0:
+                break
+            if diferencia > 0:
+                inferior += diferencia
+            else:
+                restante = -diferencia
+                quitar = min(restante, inferior)
+                inferior -= quitar
+                restante -= quitar
+                superior -= min(restante, superior)
         ttk.Label(marco, text="Formato: AAAA-MM-DD", style="Subtitulo.TLabel").grid(
             row=2, column=1, sticky=tk.W, pady=(0, 10)
         )

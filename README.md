@@ -24,13 +24,14 @@ de membresía por defecto:
 
 - Búsqueda de miembros por **nombre y apellido completo** (p. ej. “JUAN PEREZ”)
   o por celular desde la pantalla principal, sin autocompletado. Una sola tabla
-  muestra el nombre completo en una columna y el inicio/fin de la última
-  membresía en otra, y permite ordenar haciendo clic en cualquier encabezado.
-  No aplica colores por estado (colorear solo una celda exigía otra tabla y
-  rompía el acceso al detalle).
+  muestra el nombre completo, el inicio/fin de la última membresía y un **✓**
+  cuando el miembro ya marcó asistencia hoy (celda vacía si no). Permite ordenar haciendo clic en
+  cualquier encabezado y recuerda ese orden al reiniciar. No aplica colores por
+  estado (colorear solo una celda exigía otra tabla y rompía el acceso al detalle).
 - Alta y edición de miembros (nombre, apellido, celular **opcional** y tipo
-  `estudiante`/`personal`). Nombres y apellidos se guardan en mayúsculas,
-  con máximo 2 nombres y 2 apellidos; si se ingresa celular debe tener 9 dígitos.
+  `estudiante`/`personal`; **personal** es el valor por defecto al dar de alta).
+  Nombres y apellidos se guardan en mayúsculas, con máximo 2 nombres y 2
+  apellidos; si se ingresa celular debe tener 9 dígitos.
 - Detalle del miembro con estado de su membresía, historial y **check-in**
   (solo se permite si `fecha_inicio <= hoy <= fecha_fin`). El botón “Marcar
   asistencia” usa el estilo dorado `Acento.TButton` y se habilita solo con
@@ -40,7 +41,11 @@ de membresía por defecto:
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Registro de membresías con cálculo automático de la fecha de fin según el tipo.
-  Solo se permite si el miembro no tiene membresía o si la anterior ya expiró.
+  El campo “Fecha de inicio” tiene un botón **Calendario** pegado al entry, con el
+  icono del SVG `static/calendar.svg` y un borde blanco alineado con el del campo.
+  Tkinter 8.6 no lee SVG, por eso se usa `static/calendar.png`, rasterización de ese
+  SVG (no un icono dibujado). Solo se permite guardar si el miembro no tiene
+  membresía o si la anterior ya expiró.
 - Alta y modificación de tipos de membresía. Puede arrastrar las filas de la tabla
   para cambiar su orden; se guarda en la base de datos y el combobox “Tipo:” del
   alta de membresía muestra los tipos en ese mismo orden. Los combobox usan un
@@ -57,12 +62,15 @@ build.py                compilación con PyInstaller; genera version.txt e insta
 version.txt             recursos de versión del ejecutable (se genera)
 installer.iss           script de Inno Setup (se genera)
 static/image.ico        icono de la ventana y del ejecutable
+static/calendar.svg     icono original del botón Calendario (SVG del usuario)
+static/calendar.png     rasterización del SVG para Tkinter 8.6
 config/                 constantes, versión y rutas
 database/               conexión, esquema, migraciones y datos iniciales
 models/                 entidades de dominio
-repositories/           consultas SQLite
+repositories/           consultas SQLite y preferencias persistentes
 services/               validaciones y reglas de negocio
 utils/                  ayudas de fechas y formatos
+ui/widgets/date_picker.py  selector de fechas sin librerías externas
 ui/                     ventana principal, estilos, widgets y vistas
 ```
 
