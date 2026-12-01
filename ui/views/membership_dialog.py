@@ -147,7 +147,7 @@ class DialogoMembresia(tk.Toplevel):
             return
 
         try:
-            membership_service.crear_desde_tipo(
+            membresia = membership_service.crear_desde_tipo(
                 self.miembro.id, tipo.id, self.variable_fecha.get()
             )
         except (ValueError, RuntimeError) as error:
@@ -156,7 +156,8 @@ class DialogoMembresia(tk.Toplevel):
 
         messagebox.showinfo(
             "Membresía registrada",
-            f"Se registró la membresía '{tipo.nombre}' para "
+            f"Se registró la membresía '{tipo.nombre}' "
+            f"(código {membresia.codigo}) para "
             f"{self.miembro.nombre_completo}.",
             parent=self,
         )

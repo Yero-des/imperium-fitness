@@ -14,6 +14,7 @@ from repositories import membership_repository, preference_repository
 from ui.views.membership_dates import DialogoFechasMembresia
 from ui.widgets.table import crear_tabla, habilitar_ordenamiento
 from utils.dates import a_texto, formatear_fecha, hoy
+from utils.membership_code import clave_orden_codigo
 
 CLAVE_ORDEN = "orden_tabla_membresias"
 
@@ -43,7 +44,7 @@ class MembresiasView(ttk.Frame):
         self.etiqueta_resumen.pack(side=tk.RIGHT, pady=8)
 
         buscador = ttk.LabelFrame(
-            self, text=" Buscar por miembro o tipo de membresía "
+            self, text=" Buscar por miembro, tipo de membresía o código "
         )
         buscador.pack(fill=tk.X, pady=(0, 12))
         ttk.Label(buscador, text="Membresía:").pack(
@@ -60,8 +61,8 @@ class MembresiasView(ttk.Frame):
 
         marco, self.tabla = crear_tabla(
             self,
-            ("Miembro", "Tipo", "Inicio", "Fin", "Precio pagado", "Estado"),
-            (250, 190, 110, 110, 140, 110),
+            ("Código", "Miembro", "Tipo", "Inicio", "Fin", "Precio pagado", "Estado"),
+            (90, 230, 170, 105, 105, 130, 105),
             altura=15,
         )
         marco.pack(fill=tk.BOTH, expand=True)
@@ -113,6 +114,7 @@ class MembresiasView(ttk.Frame):
             iid = str(membresia.id)
             self._membresias[iid] = membresia
             self._claves_orden[iid] = {
+                "Código": clave_orden_codigo(membresia.codigo),
                 "Miembro": membresia.nombre_miembro.casefold(),
                 "Tipo": membresia.tipo_nombre.casefold(),
                 "Inicio": membresia.fecha_inicio,
@@ -123,6 +125,7 @@ class MembresiasView(ttk.Frame):
             self.tabla.insert(
                 "", tk.END, iid=iid,
                 values=(
+                    membresia.codigo or "-",
                     membresia.nombre_miembro,
                     membresia.tipo_nombre or "-",
                     formatear_fecha(membresia.fecha_inicio),
@@ -179,7 +182,8 @@ class MembresiasView(ttk.Frame):
             return
         confirmado = messagebox.askyesno(
             "Eliminar membresía",
-            f"¿Eliminar la membresía '{membresia.tipo_nombre or 'sin tipo'}' de "
+            f"¿Eliminar la membresía {membresia.codigo or ''} "
+            f"'{membresia.tipo_nombre or 'sin tipo'}' de "
             f"{membresia.nombre_miembro} "
             f"({formatear_fecha(membresia.fecha_inicio)} - "
             f"{formatear_fecha(membresia.fecha_fin)})? "

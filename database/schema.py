@@ -1,6 +1,7 @@
 """Creación del esquema y carga de los tipos de membresía por defecto."""
 
 from database.connection import obtener_conexion
+from utils.membership_code import formatear_codigo, prefijo_codigo
 
 TIPOS_POR_DEFECTO = (
     ("1/2 mes", 15, 30.0, None, "15 días", 1, 1),
@@ -32,6 +33,7 @@ CREATE TABLE IF NOT EXISTS tipos_membresia (
 
 CREATE TABLE IF NOT EXISTS membresias (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo TEXT,
     id_miembro INTEGER NOT NULL REFERENCES miembros(id) ON DELETE CASCADE,
     id_tipo_membresia INTEGER REFERENCES tipos_membresia(id) ON DELETE SET NULL,
     fecha_inicio TEXT NOT NULL,
@@ -121,12 +123,58 @@ def _migrar_orden_tipos(conexion):
         _asignar_orden_actual(conexion)
 
 
+def _generar_codigos_faltantes(conexion):
+    """Completa los códigos una sola vez, numerando por mes y año de inicio."""
+    faltantes = conexion.execute(
+        "SELECT id, fecha_inicio FROM membresias "
+        "WHERE codigo IS NULL OR codigo = '' ORDER BY fecha_inicio, id"
+    ).fetchall()
+    if not faltantes:
+        return
+
+    contadores = {}
+    for fila in conexion.execute(
+        "SELECT codigo FROM membresias WHERE codigo IS NOT NULL AND codigo <> ''"
+    ):
+        prefijo, _, numero = (fila["codigo"] or "").partition("-")
+        if numero.isdigit():
+            contadores[prefijo] = max(contadores.get(prefijo, 0), int(numero))
+
+    for fila in faltantes:
+        try:
+            prefijo = prefijo_codigo(fila["fecha_inicio"])
+        except ValueError:
+            continue
+        siguiente = contadores.get(prefijo, 0) + 1
+        contadores[prefijo] = siguiente
+        conexion.execute(
+            "UPDATE membresias SET codigo = ? WHERE id = ?",
+            (formatear_codigo(prefijo, siguiente), fila["id"]),
+        )
+
+
+def _migrar_codigo_membresias(conexion):
+    """Agrega `codigo` a bases existentes y garantiza que no se repita."""
+    columnas = {
+        fila["name"] for fila in conexion.execute("PRAGMA table_info(membresias)")
+    }
+    if "codigo" not in columnas:
+        conexion.execute("ALTER TABLE membresias ADD COLUMN codigo TEXT")
+
+    _generar_codigos_faltantes(conexion)
+    conexion.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_membresias_codigo "
+        "ON membresias(codigo)"
+    )
+
+
 def inicializar():
     """Crea las tablas (si no existen), migra y siembra los tipos iniciales."""
     with obtener_conexion() as conexion:
         conexion.executescript(ESQUEMA_SQL)
         _migrar_celular_opcional(conexion)
         _migrar_orden_tipos(conexion)
+        _migrar_codigo_membresias(conexion)
         conexion.executemany(
             """
             INSERT OR IGNORE INTO tipos_membresia

@@ -33,7 +33,8 @@
 - Se podran agregar mas tipos de membresia o modificar las ya existentes
 - El orden de los tipos de membresía se define con drag & drop en su tabla y se respeta en el combobox “Tipo:” del diálogo de nueva membresía.
 - El alta de membresía incluye un botón “Calendario” con selector mensual implementado en `ui/widgets/date_picker.py` usando solo Tkinter; al elegir una fecha se actualiza el resumen de fin y precio. El campo reutilizable entry + botón de calendario vive en `ui/widgets/date_field.py`.
-- Panel `Membresías` (`ui/views/memberships.py`) junto a “Inicio” en la navegación: lista todas las membresías con el nombre y apellido del miembro juntos, tipo, inicio, fin, precio pagado y estado (`VIGENTE`, `FUTURA`, `VENCIDO`). Tiene búsqueda por miembro o tipo, orden persistente al hacer clic en los encabezados, doble clic o “Ver detalle” para abrir el detalle del miembro, eliminación con confirmación y edición solo de las fechas de inicio y fin (`ui/views/membership_dates.py`, con `membership_service.actualizar_fechas()`).
+- Panel `Membresías` (`ui/views/memberships.py`) junto a “Inicio” en la navegación: lista todas las membresías con el código único (`NOV26-1`), el nombre y apellido del miembro juntos, tipo, inicio, fin, precio pagado y estado (`VIGENTE`, `FUTURA`, `VENCIDO`). Tiene búsqueda por miembro, tipo o código, orden persistente al hacer clic en los encabezados, doble clic o “Ver detalle” para abrir el detalle del miembro, eliminación con confirmación y edición solo de las fechas de inicio y fin (`ui/views/membership_dates.py`, con `membership_service.actualizar_fechas()`).
+- Cada membresía tiene un código único con formato `NOV26-1`: 3 letras del mes + 2 dígitos del año + secuencia por mes/año, calculado con `utils/membership_code.py` a partir de su `fecha_inicio` al crearla. La migración `_migrar_codigo_membresias()` de `database/schema.py` agrega la columna `codigo`, genera los códigos de las membresías existentes una sola vez (numerando por `fecha_inicio`) y crea el índice único `idx_membresias_codigo`. Editar fechas no cambia el código.
 
 
 ## Validaciones
@@ -45,7 +46,7 @@
 ## Modelo de datos mínimo
 - `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`).
 - `tipos_membresia`: id, nombre, duracion_dias, precio, precio_estudiante, descripcion, activa, `orden` (posición elegida con drag & drop).
-- `membresias`: id, id_miembro, fecha_inicio, fecha_fin.
+- `membresias`: id, `codigo` único (`NOV26-1`), id_miembro, fecha_inicio, fecha_fin.
 - `asistencias`: id, id_miembro, fecha_hora.
 - Regla de validación: la membresía es vigente cuando `fecha_inicio <= hoy <= fecha_fin`.
 - Membresias validas: 

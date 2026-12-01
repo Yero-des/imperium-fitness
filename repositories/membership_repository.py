@@ -4,6 +4,7 @@ from typing import List, Optional
 
 from database.connection import obtener_conexion
 from models.membership import Membresia
+from utils.membership_code import formatear_codigo, prefijo_codigo
 
 COLUMNAS = """
     SELECT m.*, t.nombre AS tipo_nombre,
@@ -82,15 +83,31 @@ def existe_vigente_o_futura(id_miembro: int, fecha: str) -> bool:
     return fila is not None
 
 
+def _siguiente_codigo(conexion, fecha_inicio: str) -> str:
+    """Calcula el siguiente código del mes/año de la fecha de inicio."""
+    prefijo = prefijo_codigo(fecha_inicio)
+    fila = conexion.execute(
+        "SELECT MAX(CAST(SUBSTR(codigo, 7) AS INTEGER)) AS ultimo "
+        "FROM membresias WHERE codigo LIKE ?",
+        (f"{prefijo}-%",),
+    ).fetchone()
+    return formatear_codigo(prefijo, (fila["ultimo"] or 0) + 1)
+
+
 def crear(membresia: Membresia) -> int:
     with obtener_conexion() as conexion:
+        codigo = membresia.codigo or _siguiente_codigo(
+            conexion, membresia.fecha_inicio
+        )
         cursor = conexion.execute(
             """
             INSERT INTO membresias
-                (id_miembro, id_tipo_membresia, fecha_inicio, fecha_fin, precio_pagado)
-            VALUES (?, ?, ?, ?, ?)
+                (codigo, id_miembro, id_tipo_membresia, fecha_inicio, fecha_fin,
+                 precio_pagado)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
             (
+                codigo,
                 membresia.id_miembro,
                 membresia.id_tipo_membresia,
                 membresia.fecha_inicio,
@@ -98,6 +115,7 @@ def crear(membresia: Membresia) -> int:
                 membresia.precio_pagado,
             ),
         )
+        membresia.codigo = codigo
     return cursor.lastrowid
 
 
@@ -111,7 +129,7 @@ def listar() -> List[Membresia]:
 
 
 def buscar(termino: str) -> List[Membresia]:
-    """Busca membresías por nombre completo del miembro o por tipo."""
+    """Busca membresías por código, nombre completo del miembro o tipo."""
     palabras = [palabra for palabra in termino.split() if palabra]
     patron = "%" + "%".join(palabras) + "%" if palabras else "%"
     with obtener_conexion() as conexion:
@@ -120,9 +138,10 @@ def buscar(termino: str) -> List[Membresia]:
             + """
               WHERE (mi.nombre || ' ' || mi.apellido) LIKE ?
                  OR t.nombre LIKE ?
+                 OR m.codigo LIKE ?
               ORDER BY m.fecha_inicio DESC, m.id DESC
               """,
-            (patron, patron),
+            (patron, patron, patron),
         ).fetchall()
     return [Membresia.desde_fila(fila) for fila in filas]
 

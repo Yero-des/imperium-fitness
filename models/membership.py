@@ -46,6 +46,7 @@ class Membresia:
     id: Optional[int] = None
     tipo_nombre: str = ""
     nombre_miembro: str = ""
+    codigo: str = ""
 
     def vigente_en(self, fecha: str) -> bool:
         """Una membresía es vigente cuando fecha_inicio <= fecha <= fecha_fin."""
@@ -63,4 +64,5 @@ class Membresia:
             precio_pagado=datos.get("precio_pagado") or 0.0,
             tipo_nombre=datos.get("tipo_nombre") or "",
             nombre_miembro=datos.get("nombre_miembro") or "",
+            codigo=datos.get("codigo") or "",
         )

@@ -42,13 +42,17 @@ de membresía por defecto:
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Panel **Membresías** (en la navegación, junto a “Inicio”) con todas las
-  membresías registradas: miembro (nombre y apellido juntos), tipo, inicio, fin,
-  precio pagado y estado (`VIGENTE`, `FUTURA` o `VENCIDO`). Incluye búsqueda por
-  miembro o tipo, orden persistente al hacer clic en los encabezados, doble clic
-  o “Ver detalle” para abrir el detalle del miembro, eliminación de la membresía
-  con confirmación y edición solo de sus fechas de inicio y fin.
+  membresías registradas: **código** único (por ejemplo `NOV26-1`), miembro
+  (nombre y apellido juntos), tipo, inicio, fin, precio pagado y estado
+  (`VIGENTE`, `FUTURA` o `VENCIDO`). Incluye búsqueda por miembro, tipo o código,
+  orden persistente al hacer clic en los encabezados, doble clic o “Ver detalle”
+  para abrir el detalle del miembro, eliminación de la membresía con confirmación
+  y edición solo de sus fechas de inicio y fin.
 - Registro de membresías con cálculo automático de la fecha de fin según el tipo.
-  El campo “Fecha de inicio” tiene un botón **Calendario** pegado al entry, con el
+  Cada membresía recibe un **código único** con el mes (3 letras), el año y una
+  secuencia por mes/año (`NOV26-1`, `NOV26-2`, `DIC26-1`…), generado a partir de
+  su fecha de inicio. El campo “Fecha de inicio” tiene un botón **Calendario**
+  pegado al entry, con el
   icono del SVG `static/calendar.svg` y un borde blanco alineado con el del campo.
   Tkinter 8.6 no lee SVG, por eso se usa `static/calendar.png`, rasterización de ese
   SVG (no un icono dibujado). Solo se permite guardar si el miembro no tiene
