@@ -35,10 +35,10 @@
 
 
 ## Validaciones
-- Nombres y apellidos todo en mayuscula (2 nombres, 2 apellidos como maximo) (validar)
+- Nombres y apellidos todo en mayúscula (solo letras, sin límite de palabras) (validar)
 - El celular es opcional; si se proporciona debe tener 9 dígitos y empezar con 9.
 - Solo se crea una membresía nueva si el miembro no tiene membresía o si la existente ya expiró (`fecha_fin < hoy`).
-- En el detalle, "Marcar asistencia" (estilo `Acento.TButton`) se habilita solo con membresía vigente y cuando el miembro aún no registró asistencia hoy; una sola asistencia por día. "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
+- En el detalle, "Marcar asistencia" (estilo `Acento.TButton`, en la barra superior) se habilita solo con membresía vigente y cuando el miembro aún no registró asistencia hoy; una sola asistencia por día. Al marcarla, la pestaña "Asistencias" (oculta junto a "Membresías") se muestra con el registro de hoy. "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
 
 ## Modelo de datos mínimo
 - `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`).

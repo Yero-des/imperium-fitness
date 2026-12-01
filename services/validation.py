@@ -10,13 +10,11 @@ _RE_CELULAR = re.compile(r"^9\d{8}$")
 
 
 def normalizar_nombre(valor: str, campo: str) -> str:
-    """Normaliza a mayúsculas y valida entre 1 y 2 nombres/apellidos."""
+    """Normaliza a mayúsculas y valida que solo contenga letras."""
     texto = " ".join((valor or "").strip().upper().split())
     if not texto:
         raise ValueError(f"El {campo} es obligatorio.")
     palabras = texto.split(" ")
-    if len(palabras) > 2:
-        raise ValueError(f"Máximo 2 {campo}s.")
     if any(not _RE_PALABRA_NOMBRE.fullmatch(palabra) for palabra in palabras):
         raise ValueError(
             f"El {campo} solo puede contener letras (A-Z, ÁÉÍÓÚÜÑ)."

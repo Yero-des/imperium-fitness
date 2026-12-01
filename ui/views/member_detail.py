@@ -81,6 +81,9 @@ class DetalleMiembroView(ttk.Frame):
         marco_asistencias.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
         cuaderno.add(pestana_asistencias, text="Asistencias")
 
+        self.cuaderno = cuaderno
+        self.pestana_asistencias = pestana_asistencias
+
     def refrescar(self):
         self.miembro = member_repository.obtener(self.id_miembro)
         self.etiqueta_nombre.configure(text=self.miembro.nombre_completo)
@@ -157,11 +160,12 @@ class DetalleMiembroView(ttk.Frame):
 
     def _marcar_asistencia(self):
         resultado = attendance_service.registrar_checkin(self.miembro.id)
+        self.refrescar()
+        self.cuaderno.select(self.pestana_asistencias)
         if resultado.exito:
             messagebox.showinfo("Check-in", resultado.mensaje, parent=self)
         else:
             messagebox.showerror("Acceso denegado", resultado.mensaje, parent=self)
-        self.refrescar()
 
     def _nueva_membresia(self):
         DialogoMembresia(

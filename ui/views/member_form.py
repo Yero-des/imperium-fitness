@@ -45,9 +45,9 @@ class AltaMiembroView(ttk.Frame):
         ttk.Label(
             self,
             text=("Escribe el DNI para completar el nombre y el apellido. "
-                  "Nombres y apellidos en mayúsculas. Máximo 2 nombres "
-                  "y 2 apellidos. El celular es opcional; si se ingresa, "
-                  "debe tener 9 dígitos y empezar con 9."),
+                  "Nombres y apellidos en mayúsculas. El celular es "
+                  "opcional; si se ingresa, debe tener 9 dígitos y "
+                  "empezar con 9."),
             style="Subtitulo.TLabel",
         ).pack(anchor=tk.W, pady=(0, 6))
 
@@ -184,15 +184,9 @@ class AltaMiembroView(ttk.Frame):
             else:
                 self.vars["nombre"].set(nombre)
                 self.vars["apellido"].set(apellido)
-                if len(nombre.split()) > 2 or len(apellido.split()) > 2:
-                    self._mostrar_estado_dni(
-                        "Datos completados desde el DNI. Ajusta el nombre o el "
-                        "apellido si exceden 2 palabras."
-                    )
-                else:
-                    self._mostrar_estado_dni(
-                        "Nombre y apellido completados desde el DNI."
-                    )
+                self._mostrar_estado_dni(
+                    "Nombre y apellido completados desde el DNI."
+                )
         if self._consultas_dni > 0:
             self._programar_sondeo_dni()
 
