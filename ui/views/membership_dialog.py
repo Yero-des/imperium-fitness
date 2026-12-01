@@ -127,7 +127,7 @@ class DialogoMembresia(tk.Toplevel):
         superior = sobrante // 2
         inferior = sobrante - superior
         estilo.configure(
-            "IconoCalendario.TButton", padding=(0, superior, 0, inferior)
+            "IconoCalendario.TButton", padding=(inferior, superior, superior, inferior)
         )
         ttk.Label(marco, text="Formato: AAAA-MM-DD", style="Subtitulo.TLabel").grid(
             row=2, column=1, sticky=tk.W, pady=(0, 10)

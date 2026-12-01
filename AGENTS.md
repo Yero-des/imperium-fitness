@@ -5,7 +5,7 @@
 - Proyecto: **Imperium Fitness**, app de escritorio para validar membresías de gimnasio. La carpeta del repo es `imperium-fitnes` (sin la "s" en *fitness*); no la renombres.
 
 ## Comportamiento
-- Para cada peticion larga asegurate de crear un commit con git add . que resuma lo que se hizo asegurate de que este escrito en español
+- Para cada peticion larga asegurate de darme un texto descriptivo de los cambios mas importantes para poder copiarlo en mi commit
 - No crees archivos temporales para hacer pruebas complejas en el diseño solo cambia el codigo directamente
 
 ## Stack y convenciones

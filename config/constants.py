@@ -17,6 +17,10 @@ ESTADO_VIGENTE = "VIGENTE"
 ESTADO_VENCIDO = "VENCIDO"
 ESTADO_SIN_MEMBRESIA = "SIN MEMBRESÍA"
 
+# Consulta de DNI en el padrón reducido de SUNAT (servicio público, no oficial).
+URL_CONSULTA_DNI = "https://ww1.sunat.gob.pe/ol-ti-itfisdenreg/itfisdenreg.htm"
+TIEMPO_ESPERA_DNI = 8
+
 
 def _es_ejecutable() -> bool:
     """Indica si la app se ejecuta desde el paquete generado por PyInstaller."""
