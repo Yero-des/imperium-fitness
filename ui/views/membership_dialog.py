@@ -90,7 +90,7 @@ class DialogoMembresia(tk.Toplevel):
             foreground=theme.TEXTO,
             borderwidth=1,
             relief="solid",
-            padding=(12, 4, 12, 5),
+            padding=(0, 0, 0, 0),
         )
         estilo.map(
             "IconoCalendario.TButton",
@@ -116,8 +116,19 @@ class DialogoMembresia(tk.Toplevel):
         )
         boton_calendario.pack(side=tk.LEFT, padx=0, pady=0)
 
-        # El icono de 16 px queda centrado y el botón conserva la altura
-        # del campo de fecha para que ambos controles sigan alineados.
+        # Padding automático: centra el icono dentro de la altura del campo
+        # sin agregar margen horizontal ni ensanchar el contenedor.
+        entrada_fecha.update_idletasks()
+        boton_calendario.update_idletasks()
+        sobrante = max(
+            0,
+            entrada_fecha.winfo_reqheight() - boton_calendario.winfo_reqheight(),
+        )
+        superior = sobrante // 2
+        inferior = sobrante - superior
+        estilo.configure(
+            "IconoCalendario.TButton", padding=(0, superior, 0, inferior)
+        )
         ttk.Label(marco, text="Formato: AAAA-MM-DD", style="Subtitulo.TLabel").grid(
             row=2, column=1, sticky=tk.W, pady=(0, 10)
         )
