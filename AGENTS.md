@@ -5,7 +5,8 @@
 - Proyecto: **Imperium Fitness**, app de escritorio para validar membresías de gimnasio. La carpeta del repo es `imperium-fitnes` (sin la "s" en *fitness*); no la renombres.
 
 ## Comportamiento
-- Para cada peticion asegurate de crear un commit con git add . que resuma lo que se hizo asegurate de que este escrito en español
+- Para cada peticion larga asegurate de crear un commit con git add . que resuma lo que se hizo asegurate de que este escrito en español
+- No crees archivos temporales para hacer pruebas complejas en el diseño solo cambia el codigo directamente
 
 ## Stack y convenciones
 - Las carpetas y nombres de archivos deben ser en inglés. Los alias de módulos en el código también van en inglés (`theme`, `member_repository`, `membership_service`, etc.), aunque las entidades y mensajes sigan en español.
@@ -31,7 +32,7 @@
 - Se podran agregar mas tipos de membresia o modificar las ya existentes
 - El orden de los tipos de membresía se define con drag & drop en su tabla y se respeta en el combobox “Tipo:” del diálogo de nueva membresía.
 - El alta de membresía incluye un botón “Calendario” con selector mensual implementado en `ui/widgets/date_picker.py` usando solo Tkinter; al elegir una fecha se actualiza el resumen de fin y precio.
-- El icono del botón Calendario viene del SVG del usuario, copiado en `static/calendar.svg`; no se dibuja por código. Tkinter 8.6 no renderiza SVG, así que se usa `static/calendar.png` (rasterización de ese SVG, blanco sobre fondo transparente). El botón va pegado al entry y ambos llevan borde blanco de 1 px con alturas igualadas (`Fecha.TEntry` e `IconoCalendario.TButton`). `RUTA_CALENDARIO` y `build.py` empaquetan ambos recursos.
+
 
 ## Validaciones
 - Nombres y apellidos todo en mayuscula (2 nombres, 2 apellidos como maximo) (validar)
