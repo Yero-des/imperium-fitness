@@ -50,3 +50,31 @@ def crear_desde_tipo(
 def obtener_vigente(id_miembro: int, fecha: Optional[str] = None) -> Optional[Membresia]:
     fecha = fecha or a_texto(hoy())
     return membership_repository.obtener_vigente(id_miembro, fecha)
+
+
+def actualizar_fechas(
+    id_membresia: int, fecha_inicio: str, fecha_fin: str
+) -> Membresia:
+    """Edita solo el inicio y el fin de una membresía ya registrada."""
+    membresia = membership_repository.obtener(id_membresia)
+    if membresia is None:
+        raise ValueError("No se encontró la membresía.")
+
+    try:
+        inicio = desde_texto(fecha_inicio)
+        fin = desde_texto(fecha_fin)
+    except (TypeError, ValueError):
+        raise ValueError(
+            "Ingrese fechas válidas con formato AAAA-MM-DD."
+        ) from None
+    if fin < inicio:
+        raise ValueError(
+            "La fecha de fin no puede ser anterior a la fecha de inicio."
+        )
+
+    membresia.fecha_inicio = a_texto(inicio)
+    membresia.fecha_fin = a_texto(fin)
+    membership_repository.actualizar_fechas(
+        membresia.id, membresia.fecha_inicio, membresia.fecha_fin
+    )
+    return membresia

@@ -22,6 +22,7 @@
 - La versión se define una sola vez en `config.constants.VERSION` y se muestra en el título de la ventana. El icono es `static/image.ico`, expuesto como `RUTA_ICONO` y empaquetado por `build.py`.
 - `build.py` genera `version.txt` con los recursos de versión de Windows y llama a PyInstaller con `--version-file`. Compila en modo `onedir` en `dist/Imperium Fitness/` y escribe `installer.iss` apuntando a esa carpeta como `Source`. En el ejecutable, la BD se crea en `%APPDATA%/Imperium Fitness/` (Program Files no es escribible).
 - El orden de ordenación elegido en la tabla principal se persiste en la tabla `preferencias` de la BD mediante `preference_repository`. El orden de los tipos de membresía se persiste en `tipos_membresia.orden`.
+- La tabla del panel `Membresías` guarda su orden en `preferencias` con la clave `orden_tabla_membresias`, igual que la tabla principal (`orden_tabla_miembros`).
 
 ## Funcionalidad requerida
 - En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo, el inicio/fin de la última membresía y un check (✓) si el miembro ya marcó asistencia hoy (celda vacía si no); al hacer clic en los encabezados se ordena por esa columna y el orden se conserva entre sesiones. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
@@ -31,7 +32,8 @@
 - Validación de asistencias (check-in de un miembro con membresía vigente).
 - Se podran agregar mas tipos de membresia o modificar las ya existentes
 - El orden de los tipos de membresía se define con drag & drop en su tabla y se respeta en el combobox “Tipo:” del diálogo de nueva membresía.
-- El alta de membresía incluye un botón “Calendario” con selector mensual implementado en `ui/widgets/date_picker.py` usando solo Tkinter; al elegir una fecha se actualiza el resumen de fin y precio.
+- El alta de membresía incluye un botón “Calendario” con selector mensual implementado en `ui/widgets/date_picker.py` usando solo Tkinter; al elegir una fecha se actualiza el resumen de fin y precio. El campo reutilizable entry + botón de calendario vive en `ui/widgets/date_field.py`.
+- Panel `Membresías` (`ui/views/memberships.py`) junto a “Inicio” en la navegación: lista todas las membresías con el nombre y apellido del miembro juntos, tipo, inicio, fin, precio pagado y estado (`VIGENTE`, `FUTURA`, `VENCIDO`). Tiene búsqueda por miembro o tipo, orden persistente al hacer clic en los encabezados, doble clic o “Ver detalle” para abrir el detalle del miembro, eliminación con confirmación y edición solo de las fechas de inicio y fin (`ui/views/membership_dates.py`, con `membership_service.actualizar_fechas()`).
 
 
 ## Validaciones

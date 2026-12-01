@@ -41,6 +41,12 @@ de membresía por defecto:
   nueva membresía solo se habilita cuando no hay membresía vigente ni futura.
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
+- Panel **Membresías** (en la navegación, junto a “Inicio”) con todas las
+  membresías registradas: miembro (nombre y apellido juntos), tipo, inicio, fin,
+  precio pagado y estado (`VIGENTE`, `FUTURA` o `VENCIDO`). Incluye búsqueda por
+  miembro o tipo, orden persistente al hacer clic en los encabezados, doble clic
+  o “Ver detalle” para abrir el detalle del miembro, eliminación de la membresía
+  con confirmación y edición solo de sus fechas de inicio y fin.
 - Registro de membresías con cálculo automático de la fecha de fin según el tipo.
   El campo “Fecha de inicio” tiene un botón **Calendario** pegado al entry, con el
   icono del SVG `static/calendar.svg` y un borde blanco alineado con el del campo.
@@ -72,6 +78,7 @@ repositories/           consultas SQLite y preferencias persistentes
 services/               validaciones y reglas de negocio
 utils/                  ayudas de fechas y formatos
 ui/widgets/date_picker.py  selector de fechas sin librerías externas
+ui/widgets/date_field.py   entry de fecha + botón de calendario reutilizable
 ui/                     ventana principal, estilos, widgets y vistas
 ```
 

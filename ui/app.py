@@ -10,6 +10,7 @@ from ui.views.member_form import AltaMiembroView
 from ui.views.calendar import CalendarioView
 from ui.views.member_detail import DetalleMiembroView
 from ui.views.home import InicioView
+from ui.views.memberships import MembresiasView
 from ui.views.membership_types import TiposMembresiaView
 from repositories import member_repository
 from utils.dates import MESES, hoy
@@ -43,6 +44,7 @@ class App(tk.Tk):
 
         destinos = (
             ("Inicio", "inicio"),
+            ("Membresías", "membresias"),
             ("Nuevo miembro", "alta"),
             ("Tipos de membresía", "tipos"),
         )
@@ -70,6 +72,7 @@ class App(tk.Tk):
 
         clases = {
             "inicio": InicioView,
+            "membresias": MembresiasView,
             "alta": AltaMiembroView,
             "detalle": DetalleMiembroView,
             "calendario": CalendarioView,

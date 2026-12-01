@@ -99,3 +99,51 @@ def crear(membresia: Membresia) -> int:
             ),
         )
     return cursor.lastrowid
+
+
+def listar() -> List[Membresia]:
+    """Todas las membresías registradas, con el nombre del miembro."""
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            COLUMNAS + " ORDER BY m.fecha_inicio DESC, m.id DESC"
+        ).fetchall()
+    return [Membresia.desde_fila(fila) for fila in filas]
+
+
+def buscar(termino: str) -> List[Membresia]:
+    """Busca membresías por nombre completo del miembro o por tipo."""
+    palabras = [palabra for palabra in termino.split() if palabra]
+    patron = "%" + "%".join(palabras) + "%" if palabras else "%"
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            COLUMNAS
+            + """
+              WHERE (mi.nombre || ' ' || mi.apellido) LIKE ?
+                 OR t.nombre LIKE ?
+              ORDER BY m.fecha_inicio DESC, m.id DESC
+              """,
+            (patron, patron),
+        ).fetchall()
+    return [Membresia.desde_fila(fila) for fila in filas]
+
+
+def obtener(id_membresia: int) -> Optional[Membresia]:
+    with obtener_conexion() as conexion:
+        fila = conexion.execute(
+            COLUMNAS + " WHERE m.id = ?", (id_membresia,)
+        ).fetchone()
+    return Membresia.desde_fila(fila) if fila else None
+
+
+def actualizar_fechas(id_membresia: int, fecha_inicio: str, fecha_fin: str) -> None:
+    """Edita solo el periodo de una membresía existente."""
+    with obtener_conexion() as conexion:
+        conexion.execute(
+            "UPDATE membresias SET fecha_inicio = ?, fecha_fin = ? WHERE id = ?",
+            (fecha_inicio, fecha_fin, id_membresia),
+        )
+
+
+def eliminar(id_membresia: int) -> None:
+    with obtener_conexion() as conexion:
+        conexion.execute("DELETE FROM membresias WHERE id = ?", (id_membresia,))
