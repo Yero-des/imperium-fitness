@@ -46,9 +46,11 @@ de membresía por defecto:
   membresías registradas: **código** único (por ejemplo `NOV26-1`), miembro
   (nombre y apellido juntos), tipo, inicio, fin, precio pagado y estado
   (`VIGENTE`, `FUTURA` o `VENCIDO`). Incluye búsqueda por miembro, tipo o código,
-  orden persistente al hacer clic en los encabezados, doble clic o “Ver detalle”
-  para abrir el detalle del miembro, eliminación de la membresía con confirmación
-  y edición solo de sus fechas de inicio y fin.
+  **paginación por mes y año** desde el mes más antiguo con membresías hasta el
+  más nuevo (abre siempre en el mes actual) y la tabla siempre ordenada por
+  código de forma descendente. Doble clic o “Ver detalle” abre el detalle del
+  miembro; también permite eliminar la membresía con confirmación y editar solo
+  sus fechas de inicio y fin.
 - Registro de membresías con cálculo automático de la fecha de fin según el tipo.
   Cada membresía recibe un **código único** con el mes (3 letras), el año y una
   secuencia por mes/año (`NOV26-1`, `NOV26-2`, `DIC26-1`…), generado a partir de

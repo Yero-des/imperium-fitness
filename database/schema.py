@@ -180,6 +180,13 @@ def _migrar_codigo_membresias(conexion):
     )
 
 
+def _limpiar_orden_membresias_guardado(conexion):
+    """El panel Membresías ya no guarda orden: elimina la preferencia antigua."""
+    conexion.execute(
+        "DELETE FROM preferencias WHERE clave = 'orden_tabla_membresias'"
+    )
+
+
 def inicializar():
     """Crea las tablas (si no existen), migra y siembra los tipos iniciales."""
     with obtener_conexion() as conexion:
@@ -188,6 +195,7 @@ def inicializar():
         _migrar_anotaciones_miembros(conexion)
         _migrar_orden_tipos(conexion)
         _migrar_codigo_membresias(conexion)
+        _limpiar_orden_membresias_guardado(conexion)
         conexion.executemany(
             """
             INSERT OR IGNORE INTO tipos_membresia
