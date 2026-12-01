@@ -37,6 +37,9 @@ class DetalleMiembroView(ttk.Frame):
         self.etiqueta_nombre.pack(anchor=tk.W, padx=16, pady=(12, 2))
         self.etiqueta_datos = ttk.Label(datos, style="PanelSuave.TLabel")
         self.etiqueta_datos.pack(anchor=tk.W, padx=16, pady=(0, 6))
+        self.etiqueta_anotaciones = ttk.Label(
+            datos, style="PanelSuave.TLabel", wraplength=900, justify=tk.LEFT
+        )
         self.etiqueta_estado = ttk.Label(datos, style="PanelEstado.TLabel")
         self.etiqueta_estado.pack(anchor=tk.W, padx=16, pady=(0, 14))
 
@@ -92,6 +95,20 @@ class DetalleMiembroView(ttk.Frame):
             text=(f"Celular: {celular}    |    "
                   f"Tipo: {self.miembro.tipo.capitalize()}")
         )
+
+        anotaciones = (self.miembro.anotaciones or "").strip()
+        if anotaciones:
+            self.etiqueta_anotaciones.configure(
+                text=f"Anotaciones: {anotaciones}"
+            )
+            self.etiqueta_anotaciones.pack(
+                before=self.etiqueta_estado,
+                anchor=tk.W,
+                padx=16,
+                pady=(0, 6),
+            )
+        else:
+            self.etiqueta_anotaciones.pack_forget()
 
         vigente = obtener_vigente(self.miembro.id)
         if vigente is not None:

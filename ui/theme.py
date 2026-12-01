@@ -17,6 +17,7 @@ ROJO = "#E5484D"
 COMBO_FONDO = "#2E3648"
 COMBO_BORDE = "#5A667C"
 COMBO_FLECHA = ACENTO_CLARO
+BORDE_CAMPO = "#EEECE7"  # mismo borde claro que los campos ttk (clam)
 
 
 def aplicar(raiz: tk.Tk) -> None:

@@ -26,9 +26,9 @@
 
 ## Funcionalidad requerida
 - En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo, el inicio/fin de la última membresía y un check (✓) si el miembro ya marcó asistencia hoy (celda vacía si no); al hacer clic en los encabezados se ordena por esa columna y el orden se conserva entre sesiones. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
-- Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación.
+- Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación. Muestra las anotaciones del miembro cuando tiene.
 - Calendario para consultar vigencias de membresías y asistencias: no se muestra en la navegación principal ni en el detalle del miembro (la opción del detalle fue eliminada a pedido).
-- Alta de miembros: nombre, apellido, celular (opcional) y tipo (`estudiante` o `personal`), con `personal` seleccionado por defecto.
+- Alta de miembros: nombre, apellido, celular (opcional), tipo (`estudiante` o `personal`) y anotaciones (opcional, texto libre), con `personal` seleccionado por defecto. Las anotaciones se pueden editar y se ven en el detalle.
 - Validación de asistencias (check-in de un miembro con membresía vigente).
 - Se podran agregar mas tipos de membresia o modificar las ya existentes
 - El orden de los tipos de membresía se define con drag & drop en su tabla y se respeta en el combobox “Tipo:” del diálogo de nueva membresía.
@@ -44,7 +44,7 @@
 - En el detalle, "Marcar asistencia" (estilo `Acento.TButton`, en la barra superior) se habilita solo con membresía vigente y cuando el miembro aún no registró asistencia hoy; una sola asistencia por día. Al marcarla, la pestaña "Asistencias" (oculta junto a "Membresías") se muestra con el registro de hoy. "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
 
 ## Modelo de datos mínimo
-- `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`).
+- `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`), `anotaciones` (texto opcional, `''` por defecto).
 - `tipos_membresia`: id, nombre, duracion_dias, precio, precio_estudiante, descripcion, activa, `orden` (posición elegida con drag & drop).
 - `membresias`: id, `codigo` único (`NOV26-1`), id_miembro, fecha_inicio, fecha_fin.
 - `asistencias`: id, id_miembro, fecha_hora.

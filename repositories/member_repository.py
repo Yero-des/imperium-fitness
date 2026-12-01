@@ -42,10 +42,16 @@ def crear(miembro: Miembro) -> int:
     with obtener_conexion() as conexion:
         cursor = conexion.execute(
             """
-            INSERT INTO miembros (nombre, apellido, celular, tipo)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO miembros (nombre, apellido, celular, tipo, anotaciones)
+            VALUES (?, ?, ?, ?, ?)
             """,
-            (miembro.nombre, miembro.apellido, miembro.celular, miembro.tipo),
+            (
+                miembro.nombre,
+                miembro.apellido,
+                miembro.celular,
+                miembro.tipo,
+                miembro.anotaciones,
+            ),
         )
     return cursor.lastrowid
 
@@ -55,7 +61,7 @@ def actualizar(miembro: Miembro) -> None:
         conexion.execute(
             """
             UPDATE miembros
-            SET nombre = ?, apellido = ?, celular = ?, tipo = ?
+            SET nombre = ?, apellido = ?, celular = ?, tipo = ?, anotaciones = ?
             WHERE id = ?
             """,
             (
@@ -63,15 +69,10 @@ def actualizar(miembro: Miembro) -> None:
                 miembro.apellido,
                 miembro.celular,
                 miembro.tipo,
+                miembro.anotaciones,
                 miembro.id,
             ),
         )
-
-
-def eliminar(id_miembro: int) -> None:
-    """Elimina el miembro; las claves foráneas eliminan sus registros en cascada."""
-    with obtener_conexion() as conexion:
-        conexion.execute("DELETE FROM miembros WHERE id = ?", (id_miembro,))
 
 
 def eliminar(id_miembro: int) -> None:

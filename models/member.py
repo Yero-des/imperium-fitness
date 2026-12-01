@@ -12,6 +12,7 @@ class Miembro:
     tipo: str
     id: Optional[int] = None
     fecha_registro: str = ""
+    anotaciones: str = ""
 
     @property
     def nombre_completo(self) -> str:
@@ -26,4 +27,5 @@ class Miembro:
             celular=fila["celular"],
             tipo=fila["tipo"],
             fecha_registro=fila["fecha_registro"],
+            anotaciones=fila["anotaciones"] or "",
         )

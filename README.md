@@ -28,17 +28,18 @@ de membresía por defecto:
   cuando el miembro ya marcó asistencia hoy (celda vacía si no). Permite ordenar haciendo clic en
   cualquier encabezado y recuerda ese orden al reiniciar. No aplica colores por
   estado (colorear solo una celda exigía otra tabla y rompía el acceso al detalle).
-- Alta y edición de miembros (nombre, apellido, celular **opcional** y tipo
-  `estudiante`/`personal`; **personal** es el valor por defecto al dar de alta).
-  Nombres y apellidos se guardan en mayúsculas y sin límite de palabras; si se
-  ingresa celular debe tener 9 dígitos. El campo **DNI** (opcional) completa el
-  nombre y el apellido al escribir los 8 dígitos.
+- Alta y edición de miembros (nombre, apellido, celular **opcional**, tipo
+  `estudiante`/`personal` y **anotaciones opcionales**; **personal** es el valor
+  por defecto al dar de alta). Nombres y apellidos se guardan en mayúsculas y sin
+  límite de palabras; si se ingresa celular debe tener 9 dígitos. El campo **DNI**
+  (opcional) completa el nombre y el apellido al escribir los 8 dígitos.
 - Detalle del miembro con estado de su membresía, historial y **check-in**
   (solo se permite si `fecha_inicio <= hoy <= fecha_fin`). El botón “Marcar
   asistencia” usa el estilo dorado `Acento.TButton` y se habilita solo con
   membresía vigente y si el miembro aún no marcó asistencia hoy: se permite una
   sola asistencia por día; al marcarla se abre la pestaña “Asistencias”. El de
   nueva membresía solo se habilita cuando no hay membresía vigente ni futura.
+  Si el miembro tiene anotaciones, se muestran debajo de sus datos.
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Panel **Membresías** (en la navegación, junto a “Inicio”) con todas las

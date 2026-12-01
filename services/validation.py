@@ -35,6 +35,11 @@ def normalizar_celular(valor: str) -> Optional[str]:
     return numero
 
 
+def normalizar_anotaciones(valor: str) -> str:
+    """Anotaciones opcionales: se guardan sin espacios sobrantes en los extremos."""
+    return (valor or "").strip()
+
+
 def validar_tipo(valor: str) -> str:
     tipo = (valor or "").strip().lower()
     if tipo not in TIPOS_MIEMBRO:

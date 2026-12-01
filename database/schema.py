@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS miembros (
     apellido TEXT NOT NULL,
     celular TEXT UNIQUE,
     tipo TEXT NOT NULL CHECK (tipo IN ('estudiante', 'personal')),
+    anotaciones TEXT NOT NULL DEFAULT '',
     fecha_registro TEXT NOT NULL DEFAULT (date('now', 'localtime'))
 );
 
@@ -123,6 +124,17 @@ def _migrar_orden_tipos(conexion):
         _asignar_orden_actual(conexion)
 
 
+def _migrar_anotaciones_miembros(conexion):
+    """Agrega las anotaciones opcionales del miembro a bases existentes."""
+    columnas = {
+        fila["name"] for fila in conexion.execute("PRAGMA table_info(miembros)")
+    }
+    if "anotaciones" not in columnas:
+        conexion.execute(
+            "ALTER TABLE miembros ADD COLUMN anotaciones TEXT NOT NULL DEFAULT ''"
+        )
+
+
 def _generar_codigos_faltantes(conexion):
     """Completa los códigos una sola vez, numerando por mes y año de inicio."""
     faltantes = conexion.execute(
@@ -173,6 +185,7 @@ def inicializar():
     with obtener_conexion() as conexion:
         conexion.executescript(ESQUEMA_SQL)
         _migrar_celular_opcional(conexion)
+        _migrar_anotaciones_miembros(conexion)
         _migrar_orden_tipos(conexion)
         _migrar_codigo_membresias(conexion)
         conexion.executemany(
