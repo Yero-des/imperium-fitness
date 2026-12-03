@@ -4,7 +4,13 @@ import json
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from config.constants import ESTADO_SIN_MEMBRESIA, ESTADO_VENCIDO, ESTADO_VIGENTE
+from config.constants import (
+    ESTADO_FUTURA,
+    ESTADO_SIN_MEMBRESIA,
+    ESTADO_VENCIDO,
+    ESTADO_VIGENTE,
+    MONEDA,
+)
 from repositories import (
     attendance_repository,
     member_repository,
@@ -106,7 +112,11 @@ class InicioView(ttk.Frame):
                 estado = ESTADO_VIGENTE
                 vigentes += 1
             elif ultima is not None:
-                estado = ESTADO_VENCIDO
+                estado = (
+                    ESTADO_FUTURA
+                    if ultima.fecha_inicio > fecha
+                    else ESTADO_VENCIDO
+                )
             else:
                 estado = ESTADO_SIN_MEMBRESIA
 

@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from config.constants import (
+    ESTADO_FUTURA,
     ESTADO_SIN_MEMBRESIA,
     ESTADO_VENCIDO,
     ESTADO_VIGENTE,
@@ -89,6 +90,7 @@ class DetalleMiembroView(ttk.Frame):
 
     def refrescar(self):
         self.miembro = member_repository.obtener(self.id_miembro)
+        fecha_actual = a_texto(hoy())
         self.etiqueta_nombre.configure(text=self.miembro.nombre_completo)
         celular = self.miembro.celular or "no registrado"
         self.etiqueta_datos.configure(
@@ -111,11 +113,17 @@ class DetalleMiembroView(ttk.Frame):
             self.etiqueta_anotaciones.pack_forget()
 
         vigente = obtener_vigente(self.miembro.id)
+        futura = membership_repository.obtener_futura(self.miembro.id, fecha_actual)
         if vigente is not None:
             estado = (f"{ESTADO_VIGENTE} hasta el "
                       f"{formatear_fecha(vigente.fecha_fin)} "
                       f"({vigente.tipo_nombre})")
             color = theme.VERDE
+        elif futura is not None:
+            estado = (f"{ESTADO_FUTURA} desde el "
+                      f"{formatear_fecha(futura.fecha_inicio)} "
+                      f"({futura.tipo_nombre})")
+            color = theme.ACENTO
         elif membership_repository.tiene_alguna(self.miembro.id):
             estado = ESTADO_VENCIDO
             color = theme.ROJO
@@ -124,7 +132,6 @@ class DetalleMiembroView(ttk.Frame):
             color = theme.TEXTO_SUAVE
         self.etiqueta_estado.configure(text=estado, foreground=color)
 
-        fecha_actual = a_texto(hoy())
         ya_registro = attendance_repository.ya_registro_hoy(
             self.miembro.id, fecha_actual
         )
@@ -150,11 +157,12 @@ class DetalleMiembroView(ttk.Frame):
                 tabla.delete(elemento)
 
         for membresia in membership_repository.listar_por_miembro(self.miembro.id):
-            estado_membresia = (
-                ESTADO_VIGENTE
-                if membresia.vigente_en(a_texto(hoy()))
-                else ESTADO_VENCIDO
-            )
+            if membresia.fecha_inicio > fecha_actual:
+                estado_membresia = ESTADO_FUTURA
+            elif membresia.vigente_en(fecha_actual):
+                estado_membresia = ESTADO_VIGENTE
+            else:
+                estado_membresia = ESTADO_VENCIDO
             self.tabla_membresias.insert(
                 "", tk.END,
                 values=(

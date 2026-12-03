@@ -50,6 +50,20 @@ def obtener_vigente(id_miembro: int, fecha: str) -> Optional[Membresia]:
     return Membresia.desde_fila(fila) if fila else None
 
 
+def obtener_futura(id_miembro: int, fecha: str) -> Optional[Membresia]:
+    """Devuelve la próxima membresía del miembro, si todavía no empieza."""
+    with obtener_conexion() as conexion:
+        fila = conexion.execute(
+            COLUMNAS
+            + """
+              WHERE m.id_miembro = ? AND m.fecha_inicio > ?
+              ORDER BY m.fecha_inicio, m.id LIMIT 1
+              """,
+            (id_miembro, fecha),
+        ).fetchone()
+    return Membresia.desde_fila(fila) if fila else None
+
+
 def listar_para_fecha(fecha: str, id_miembro: Optional[int] = None) -> List[Membresia]:
     sql = COLUMNAS + " WHERE m.fecha_inicio <= ? AND ? <= m.fecha_fin"
     parametros = [fecha, fecha]
