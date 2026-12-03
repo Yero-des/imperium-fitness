@@ -68,14 +68,21 @@ class Calendario(ttk.Frame):
         anio, mes = self.fecha_actual.year, self.fecha_actual.month
         self.etiqueta_mes.configure(text=f"{MESES[mes - 1]} {anio}")
         self._dias = calendar.monthcalendar(anio, mes)
-        for (fila, columna), boton in self._botones.items():
-            dia = self._dias[fila][columna] if fila < len(self._dias) else 0
-            if dia == 0:
-                boton.configure(text="", state=tk.DISABLED, bg=theme.PANEL)
-                continue
-            fecha = date(anio, mes, dia)
-            color, texto = self._color(fecha)
-            boton.configure(text=str(dia), state=tk.NORMAL, bg=color, fg=texto)
+        # La fila 0 de la rejilla es la cabecera: cada semana va una fila abajo.
+        for indice, semana in enumerate(self._dias):
+            for columna, dia in enumerate(semana):
+                boton = self._botones[(indice + 1, columna)]
+                if dia == 0:
+                    boton.configure(text="", state=tk.DISABLED, bg=theme.PANEL)
+                    continue
+                fecha = date(anio, mes, dia)
+                color, texto = self._color(fecha)
+                boton.configure(text=str(dia), state=tk.NORMAL, bg=color, fg=texto)
+        for fila in range(len(self._dias) + 1, 7):
+            for columna in range(7):
+                self._botones[(fila, columna)].configure(
+                    text="", state=tk.DISABLED, bg=theme.PANEL
+                )
 
     def _color(self, fecha):
         if fecha == self.seleccionada:
@@ -87,7 +94,7 @@ class Calendario(ttk.Frame):
         return theme.PANEL_CLARO, theme.TEXTO
 
     def _clic_dia(self, fila, columna):
-        dia = self._dias[fila][columna] if fila < len(self._dias) else 0
+        dia = self._dias[fila - 1][columna] if fila - 1 < len(self._dias) else 0
         if not dia:
             return
         self.seleccionada = date(

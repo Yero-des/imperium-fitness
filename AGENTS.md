@@ -7,6 +7,7 @@
 ## Comportamiento
 - Para cada peticion larga asegurate de darme un texto descriptivo de los cambios mas importantes para poder copiarlo en mi commit
 - No crees archivos temporales para hacer pruebas complejas en el diseño solo cambia el codigo directamente
+- No toques los release-notes de docs a menos que se te pida explicitamente crear un nuevo release-notes de la version con el mismo formato
 
 ## Stack y convenciones
 - Las carpetas y nombres de archivos deben ser en inglés. Los alias de módulos en el código también van en inglés (`theme`, `member_repository`, `membership_service`, etc.), aunque las entidades y mensajes sigan en español.
@@ -28,8 +29,8 @@
 
 ## Funcionalidad requerida
 - En la pantalla principal debe aparecer un input de búsqueda por nombre y apellido completo (también por celular), sin autocompletado; una sola tabla muestra el nombre completo, el inicio/fin de la última membresía y un check (✓) si el miembro ya marcó asistencia hoy (celda vacía si no); al hacer clic en los encabezados se ordena por esa columna y el orden se conserva entre sesiones. La tabla no aplica colores por estado: colorear solo una celda del Treeview exige otra tabla, lo que rompía la selección y el acceso al detalle.
-- Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación. Muestra las anotaciones del miembro cuando tiene.
-- Calendario para consultar vigencias de membresías y asistencias: no se muestra en la navegación principal ni en el detalle del miembro (la opción del detalle fue eliminada a pedido).
+- Pantalla para ver detalles de un miembro y marcar su asistencia; incluye eliminar el miembro y todos sus registros con confirmación. Muestra las anotaciones del miembro cuando tiene. Al lado de las pestañas de Membresías y Asistencias (70% tablas / 30% calendario) se muestra un calendario compacto (`ui/widgets/member_calendar.py`) que pinta los días de la **membresía vigente** en amarillo (`theme.CALENDARIO_MEMBRESIA`, color principal de la app) y las asistencias en verde, con la asistencia por encima de la membresía cuando coinciden. No hay color de solapamiento ni se pintan membresías pasadas o futuras. Abre en el mes actual y permite navegar desde el mes de inicio de la primera membresía hasta el de fin de la última, incluyendo siempre el mes actual; sin membresías solo muestra el mes actual.
+- Vista de calendario completa para consultar vigencias de membresías y asistencias de todos los miembros: no se muestra en la navegación principal.
 - Alta de miembros: nombre, apellido, celular (opcional), tipo (`estudiante` o `personal`) y anotaciones (opcional, texto libre), con `personal` seleccionado por defecto. Las anotaciones se pueden editar y se ven en el detalle.
 - Validación de asistencias (check-in de un miembro con membresía vigente).
 - Se podran agregar mas tipos de membresia o modificar las ya existentes

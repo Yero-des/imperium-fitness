@@ -41,6 +41,14 @@ de membresía por defecto:
   nueva membresía se habilita cuando no hay membresía futura: se puede registrar
   otra aunque la actual siga vigente. Si el miembro tiene anotaciones, se muestran
   debajo de sus datos.
+- El detalle incluye un **calendario compacto** junto a las pestañas de
+  Membresías y Asistencias (70% tablas / 30% calendario). Pinta los días de la
+  **membresía vigente** en amarillo (color principal de la app) y las asistencias
+  en verde; si un día tiene ambas, se muestra la asistencia. No hay color de
+  solapamiento ni se pintan membresías pasadas o futuras. Abre en el mes actual
+  y permite navegar desde el mes de inicio de la primera membresía hasta el de
+  fin de la última (incluyendo siempre el mes actual); si el miembro no tiene
+  membresías, solo muestra el mes actual vacío.
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Panel **Membresías** (en la navegación, junto a “Inicio”) con todas las

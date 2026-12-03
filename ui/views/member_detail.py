@@ -12,11 +12,18 @@ from config.constants import (
 )
 from ui import theme
 from ui.views.membership_dialog import DialogoMembresia
+from ui.widgets.member_calendar import CalendarioMiembro
 from ui.widgets.table import crear_tabla
 from repositories import attendance_repository, membership_repository, member_repository
 from services import attendance_service
 from services.membership_service import obtener_vigente
-from utils.dates import a_texto, formatear_fecha, formatear_fecha_hora, hoy
+from utils.dates import (
+    a_texto,
+    desde_texto,
+    formatear_fecha,
+    formatear_fecha_hora,
+    hoy,
+)
 
 
 class DetalleMiembroView(ttk.Frame):
@@ -62,8 +69,14 @@ class DetalleMiembroView(ttk.Frame):
         ttk.Button(acciones, text="Volver",
                    command=lambda: self.app.mostrar("inicio")).pack(side=tk.RIGHT)
 
-        cuaderno = ttk.Notebook(self)
-        cuaderno.pack(fill=tk.BOTH, expand=True)
+        cuerpo = ttk.Frame(self)
+        cuerpo.pack(fill=tk.BOTH, expand=True)
+        cuerpo.grid_columnconfigure(0, weight=7, uniform="detalle")
+        cuerpo.grid_columnconfigure(1, weight=3, uniform="detalle")
+        cuerpo.grid_rowconfigure(0, weight=1)
+
+        cuaderno = ttk.Notebook(cuerpo)
+        cuaderno.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
 
         pestana_membresias = ttk.Frame(cuaderno)
         marco, self.tabla_membresias = crear_tabla(
@@ -84,6 +97,19 @@ class DetalleMiembroView(ttk.Frame):
         )
         marco_asistencias.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
         cuaderno.add(pestana_asistencias, text="Asistencias")
+
+        panel_calendario = ttk.Frame(cuerpo, style="Panel.TFrame")
+        panel_calendario.grid(row=0, column=1, sticky="nsew")
+        ttk.Label(
+            panel_calendario, text="Calendario", style="PanelTitulo.TLabel"
+        ).pack(anchor=tk.W, padx=12, pady=(12, 2))
+        ttk.Label(
+            panel_calendario,
+            text="Membresía actual y asistencias",
+            style="PanelSuave.TLabel",
+        ).pack(anchor=tk.W, padx=12, pady=(0, 8))
+        self.calendario = CalendarioMiembro(panel_calendario)
+        self.calendario.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 12))
 
         self.cuaderno = cuaderno
         self.pestana_asistencias = pestana_asistencias
@@ -146,11 +172,14 @@ class DetalleMiembroView(ttk.Frame):
             state=tk.DISABLED if futura is not None else tk.NORMAL
         )
 
+        membresias = membership_repository.listar_por_miembro(self.miembro.id)
+        asistencias = attendance_repository.listar_por_miembro(self.miembro.id)
+
         for tabla in (self.tabla_membresias, self.tabla_asistencias):
             for elemento in tabla.get_children():
                 tabla.delete(elemento)
 
-        for membresia in membership_repository.listar_por_miembro(self.miembro.id):
+        for membresia in membresias:
             if membresia.fecha_inicio > fecha_actual:
                 estado_membresia = ESTADO_FUTURA
             elif membresia.vigente_en(fecha_actual):
@@ -168,7 +197,7 @@ class DetalleMiembroView(ttk.Frame):
                 ),
             )
 
-        for asistencia in attendance_repository.listar_por_miembro(self.miembro.id):
+        for asistencia in asistencias:
             self.tabla_asistencias.insert(
                 "", tk.END,
                 values=(
@@ -176,6 +205,49 @@ class DetalleMiembroView(ttk.Frame):
                     asistencia.nombre_miembro,
                 ),
             )
+
+        self._actualizar_calendario(membresias, vigente)
+
+    def _actualizar_calendario(self, membresias, vigente):
+        """Recalcula los rangos y muestra el calendario del miembro."""
+        hoy_mes = hoy().replace(day=1)
+        rangos = []
+        for membresia in membresias:
+            try:
+                inicio = desde_texto(membresia.fecha_inicio)
+                fin = desde_texto(membresia.fecha_fin)
+            except (TypeError, ValueError):
+                continue
+            rangos.append((inicio, fin))
+
+        if rangos:
+            inicios = [inicio.replace(day=1) for inicio, _ in rangos]
+            fines = [fin.replace(day=1) for _, fin in rangos]
+            minimo = min(inicios + [hoy_mes])
+            maximo = max(fines + [hoy_mes])
+        else:
+            minimo = maximo = hoy_mes
+
+        actual = None
+        if vigente is not None:
+            try:
+                inicio = desde_texto(vigente.fecha_inicio)
+                fin = desde_texto(vigente.fecha_fin)
+            except (TypeError, ValueError):
+                pass
+            else:
+                actual = (
+                    inicio,
+                    fin,
+                    vigente.tipo_nombre or "Membresía",
+                )
+
+        self.calendario.establecer_datos(
+            actual,
+            attendance_repository.fechas_por_miembro(self.miembro.id),
+            minimo,
+            maximo,
+        )
 
     def _marcar_asistencia(self):
         resultado = attendance_service.registrar_checkin(self.miembro.id)

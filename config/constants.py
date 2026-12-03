@@ -6,7 +6,7 @@ from pathlib import Path
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 NOMBRE_APLICACION = "Imperium Fitness"
-VERSION = "1.1.9"
+VERSION = "1.2.0"
 MONEDA = "S/"
 
 TIPO_ESTUDIANTE = "estudiante"

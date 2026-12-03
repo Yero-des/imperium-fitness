@@ -35,6 +35,19 @@ def listar_por_miembro(id_miembro: int, limite: int = 50) -> List[Asistencia]:
     return [Asistencia.desde_fila(fila) for fila in filas]
 
 
+def fechas_por_miembro(id_miembro: int) -> set:
+    """Devuelve las fechas (YYYY-MM-DD) con asistencia del miembro."""
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            """
+            SELECT DISTINCT substr(fecha_hora, 1, 10) AS fecha
+            FROM asistencias WHERE id_miembro = ?
+            """,
+            (id_miembro,),
+        ).fetchall()
+    return {fila["fecha"] for fila in filas if fila["fecha"]}
+
+
 def listar_por_fecha(fecha: str, id_miembro: Optional[int] = None) -> List[Asistencia]:
     sql = """
         SELECT a.*, mi.nombre || ' ' || mi.apellido AS nombre_miembro
