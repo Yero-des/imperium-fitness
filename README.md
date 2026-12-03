@@ -38,8 +38,9 @@ de membresía por defecto:
   asistencia” usa el estilo dorado `Acento.TButton` y se habilita solo con
   membresía vigente y si el miembro aún no marcó asistencia hoy: se permite una
   sola asistencia por día; al marcarla se abre la pestaña “Asistencias”. El de
-  nueva membresía solo se habilita cuando no hay membresía vigente ni futura.
-  Si el miembro tiene anotaciones, se muestran debajo de sus datos.
+  nueva membresía se habilita cuando no hay membresía futura: se puede registrar
+  otra aunque la actual siga vigente. Si el miembro tiene anotaciones, se muestran
+  debajo de sus datos.
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Panel **Membresías** (en la navegación, junto a “Inicio”) con todas las
@@ -58,8 +59,12 @@ de membresía por defecto:
   pegado al entry, con el
   icono del SVG `static/calendar.svg` y un borde blanco alineado con el del campo.
   Tkinter 8.6 no lee SVG, por eso se usa `static/calendar.png`, rasterización de ese
-  SVG (no un icono dibujado). Solo se permite guardar si el miembro no tiene
-  membresía o si la anterior ya expiró.
+  SVG (no un icono dibujado). Se puede registrar otra membresía aunque la actual
+  esté vigente; si existe una vigente, el diálogo propone como inicio el día
+  siguiente a su fecha de fin y no acepta fechas anteriores a esa fecha. Si el
+  miembro no tiene membresía vigente, se permiten fechas antiguas para registrar
+  membresías históricas. Solo se bloquea si el miembro ya tiene una membresía
+  futura (aún no iniciada).
 - Alta y modificación de tipos de membresía. Puede arrastrar las filas de la tabla
   para cambiar su orden; se guarda en la base de datos y el combobox “Tipo:” del
   alta de membresía muestra los tipos en ese mismo orden. Los combobox usan un

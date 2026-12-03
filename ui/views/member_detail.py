@@ -143,13 +143,7 @@ class DetalleMiembroView(ttk.Frame):
             )
         )
         self.boton_membresia.configure(
-            state=(
-                tk.DISABLED
-                if membership_repository.existe_vigente_o_futura(
-                    self.miembro.id, fecha_actual
-                )
-                else tk.NORMAL
-            )
+            state=tk.DISABLED if futura is not None else tk.NORMAL
         )
 
         for tabla in (self.tabla_membresias, self.tabla_asistencias):

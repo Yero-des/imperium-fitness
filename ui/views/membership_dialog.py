@@ -12,7 +12,6 @@ from utils.dates import (
     a_texto,
     desde_texto,
     formatear_fecha,
-    hoy,
     sumar_dias_inclusivo,
 )
 
@@ -28,7 +27,7 @@ class DialogoMembresia(tk.Toplevel):
         self.configure(bg=theme.FONDO)
 
         self.tipos = membership_type_repository.listar(solo_activas=True)
-        self.variable_fecha = tk.StringVar(value=a_texto(hoy()))
+        self.variable_fecha = tk.StringVar(value=self._fecha_inicio_sugerida())
 
         if not self.tipos:
             messagebox.showwarning(
@@ -105,6 +104,10 @@ class DialogoMembresia(tk.Toplevel):
             command=self._guardar,
         ).pack(side=tk.RIGHT)
 
+    def _fecha_inicio_sugerida(self):
+        """Propone el día siguiente al fin de la membresía vigente, si hay."""
+        return membership_service.fecha_inicio_sugerida(self.miembro.id)
+
     def _etiqueta(self, tipo):
         texto = f"{tipo.nombre}  ·  {tipo.duracion_dias} días  ·  {MONEDA} {tipo.precio:.2f}"
         if tipo.precio_estudiante is not None:
@@ -137,11 +140,21 @@ class DialogoMembresia(tk.Toplevel):
             )
             return
         try:
-            desde_texto(self.variable_fecha.get())
+            inicio = desde_texto(self.variable_fecha.get())
         except ValueError:
             messagebox.showerror(
                 "Fecha inválida",
                 "Ingrese una fecha válida con formato AAAA-MM-DD.",
+                parent=self,
+            )
+            return
+
+        minima = membership_service.fecha_minima_inicio(self.miembro.id)
+        if minima is not None and inicio < desde_texto(minima):
+            messagebox.showerror(
+                "Fecha inválida",
+                f"La fecha de inicio no puede ser anterior al "
+                f"{formatear_fecha(minima)}.",
                 parent=self,
             )
             return

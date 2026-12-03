@@ -40,8 +40,8 @@
 ## Validaciones
 - Nombres y apellidos todo en mayúscula (solo letras, sin límite de palabras) (validar)
 - El celular es opcional; si se proporciona debe tener 9 dígitos y empezar con 9.
-- Solo se crea una membresía nueva si el miembro no tiene membresía o si la existente ya expiró (`fecha_fin < hoy`).
-- En el detalle, "Marcar asistencia" (estilo `Acento.TButton`, en la barra superior) se habilita solo con membresía vigente y cuando el miembro aún no registró asistencia hoy; una sola asistencia por día. Al marcarla, la pestaña "Asistencias" (oculta junto a "Membresías") se muestra con el registro de hoy. "Nueva membresía" se habilita solo si no hay membresía vigente ni futura.
+- Se puede crear una membresía nueva aunque el miembro tenga una vigente (renovación anticipada); solo se bloquea si ya tiene una **futura** (`fecha_inicio > hoy`). Si hay una vigente, el diálogo propone como inicio el día siguiente a su `fecha_fin` y no permite fechas anteriores a esa fecha (`membership_service.fecha_minima_inicio()`). Sin membresía vigente se permiten fechas antiguas para registros históricos.
+- En el detalle, "Marcar asistencia" (estilo `Acento.TButton`, en la barra superior) se habilita solo con membresía vigente y cuando el miembro aún no registró asistencia hoy; una sola asistencia por día. Al marcarla, la pestaña "Asistencias" (oculta junto a "Membresías") se muestra con el registro de hoy. "Nueva membresía" se habilita solo si no hay membresía futura (puede haber una vigente).
 
 ## Modelo de datos mínimo
 - `miembros`: id, nombre, apellido, celular, tipo (`estudiante`/`personal`), `anotaciones` (texto opcional, `''` por defecto).
