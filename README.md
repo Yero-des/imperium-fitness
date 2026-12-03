@@ -72,6 +72,14 @@ de membresía por defecto:
 - Calendario mensual que resalta días con membresías vigentes o asistencias y
   permite consultar el detalle de cualquier fecha. No aparece en la navegación
   principal ni en el detalle del miembro (la opción del detalle se eliminó).
+- **Actualizaciones desde GitHub**: al abrir, la app consulta el último release
+  publicado y, si la versión es más nueva, muestra un diálogo con las novedades
+  y los botones **Actualizar ahora** y **Cancelar**. Actualizar descarga el
+  instalador, lo verifica con el SHA-256 que publica GitHub y lo ejecuta en modo
+  silencioso (Windows pedirá permiso de administrador); Inno Setup reemplaza los
+  archivos y relanza la app sin tocar la base de datos. Cancelar posterga el
+  aviso un día. En modo desarrollo no se instala nada: el diálogo solo permite
+  ver el release en GitHub.
 
 ## Estructura
 
@@ -88,10 +96,13 @@ database/               conexión, esquema, migraciones y datos iniciales
 models/                 entidades de dominio
 repositories/           consultas SQLite y preferencias persistentes
 services/               validaciones y reglas de negocio
+services/update_service.py  consulta el release de GitHub y descarga el instalador
 utils/                  ayudas de fechas y formatos
 ui/widgets/date_picker.py  selector de fechas sin librerías externas
 ui/widgets/date_field.py   entry de fecha + botón de calendario reutilizable
+ui/views/update_dialog.py  diálogo de actualización con progreso y verificación
 ui/                     ventana principal, estilos, widgets y vistas
+.github/workflows/release.yml  compila y publica el instalador al crear un tag
 ```
 
 ## Compilación e instalador
@@ -105,9 +116,29 @@ python build.py
 El script toma la versión de `config.constants.VERSION`, genera `version.txt`
 (con los recursos de versión de Windows), compila con `--version-file` y deja
 la carpeta en `dist/Imperium Fitness/`. También crea `installer.iss` con esa
-ruta como `Source`, listo para abrir en Inno Setup. El icono del ejecutable y
+ruta como `Source` y un `AppId` fijo que permite actualizar la instalación
+existente. Compila el instalador en Inno Setup y quedará en `dist/installer/`
+con el nombre `ImperiumFitness-Setup-<versión>.exe`. El icono del ejecutable y
 de la ventana es `static/image.ico`. En la versión instalada la base de datos
 se crea en `%APPDATA%\Imperium Fitness\imperium_fitness.db`.
+
+## Publicar una actualización
+
+1. Sube `config.constants.VERSION` (por ejemplo a `1.1.9`) y haz commit.
+2. Crea y sube un tag con el mismo número, con prefijo `v`:
+   `git tag v1.1.9` y `git push origin v1.1.9`.
+3. GitHub Actions (`.github/workflows/release.yml`) compila la app y el
+   instalador, y publica el `.exe` como asset del release. También puedes
+   compilar con `python build.py` + Inno Setup y subir el `.exe` a mano.
+4. En el siguiente arranque, las instalaciones anteriores detectan el release,
+   muestran las novedades y ofrecen actualizar.
+
+El tag, el nombre del release y el nombre del asset deben incluir la misma
+versión que `config.constants.VERSION`. La app toma la mayor versión que
+encuentre entre el tag, el nombre del release y los assets, y descarga el
+primer asset `.exe`. El instalador se compila con
+`PrivilegesRequired=admin`, por lo que Windows pedirá permiso de administrador
+al actualizar.
 
 ## Verificación mínima
 

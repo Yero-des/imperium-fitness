@@ -103,3 +103,12 @@ def aplicar(raiz: tk.Tk) -> None:
 
     estilo.configure("TScrollbar", background=PANEL_CLARO, troughcolor=FONDO,
                      borderwidth=0)
+
+    estilo.configure(
+        "Acento.Horizontal.TProgressbar",
+        troughcolor=PANEL,
+        background=ACENTO,
+        bordercolor=PANEL_CLARO,
+        lightcolor=ACENTO,
+        darkcolor=ACENTO,
+    )

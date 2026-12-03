@@ -8,6 +8,7 @@ Genera:
     version.txt      recursos de versión del ejecutable (desde config.constants)
     dist/Imperium Fitness/   carpeta onedir con el .exe y sus recursos
     installer.iss    script listo para abrir en Inno Setup
+    dist/installer/  instalador generado por Inno Setup
 """
 
 import os
@@ -31,6 +32,11 @@ DIST = RAIZ / "dist"
 BUILD = RAIZ / "build"
 ARCHIVO_VERSION = RAIZ / "version.txt"
 INSTALADOR = RAIZ / "installer.iss"
+INSTALADOR_SALIDA = DIST / "installer"
+# Identificador estable entre versiones: Inno Setup actualiza la instalación
+# existente (en lugar de crear otra) cuando el AppId coincide. Se mantiene el
+# mismo valor implícito que usaban las instalaciones anteriores (AppName).
+APP_ID = "Imperium Fitness"
 
 
 def generar_version_txt():
@@ -73,18 +79,26 @@ def generar_version_txt():
 
 def generar_installer_iss(destino):
     """Escribe el script de Inno Setup apuntando a la carpeta compilada."""
+    INSTALADOR_SALIDA.mkdir(parents=True, exist_ok=True)
     contenido = textwrap.dedent(
         f"""\
         [Setup]
+        AppId={APP_ID}
         AppName={NOMBRE}
         AppVersion={VERSION}
+        AppPublisher=YeroDev
         DefaultDirName={{autopf}}\\{NOMBRE.replace(" ", "_")}
         DefaultGroupName={NOMBRE}
-        OutputBaseFilename=Instalador {NOMBRE} v{VERSION}
+        OutputDir={INSTALADOR_SALIDA}
+        OutputBaseFilename=ImperiumFitness-Setup-{VERSION}
         SetupIconFile={ICONO}
         Compression=lzma2/ultra64
         SolidCompression=no
+        PrivilegesRequired=admin
+        CloseApplications=yes
+        RestartApplications=no
         UninstallDisplayName={NOMBRE} v{VERSION}
+        UninstallDisplayIcon={{app}}\\{NOMBRE}.exe
 
         [Files]
         Source: "{destino}\\*"; DestDir: "{{app}}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -93,6 +107,10 @@ def generar_installer_iss(destino):
         Name: "{{commondesktop}}\\{NOMBRE}"; Filename: "{{app}}\\{NOMBRE}.exe"; WorkingDir: "{{app}}"
         Name: "{{group}}\\{NOMBRE}"; Filename: "{{app}}\\{NOMBRE}.exe"; WorkingDir: "{{app}}"
         Name: "{{group}}\\Desinstalar {NOMBRE}"; Filename: "{{uninstallexe}}"
+
+        [Run]
+        Filename: "{{app}}\\{NOMBRE}.exe"; Flags: nowait skipifnotsilent
+        Filename: "{{app}}\\{NOMBRE}.exe"; Description: "Iniciar {NOMBRE}"; Flags: nowait postinstall skipifsilent
         """
     )
     INSTALADOR.write_text(contenido, encoding="utf-8")
@@ -145,6 +163,7 @@ def main():
     generar_installer_iss(destino)
     print(f"Ejecutable generado en: {destino}")
     print(f"Abra {INSTALADOR} en Inno Setup y compile el instalador.")
+    print(f"El instalador quedará en: {INSTALADOR_SALIDA}")
 
 
 if __name__ == "__main__":

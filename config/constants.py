@@ -6,7 +6,7 @@ from pathlib import Path
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 NOMBRE_APLICACION = "Imperium Fitness"
-VERSION = "1.1.8"
+VERSION = "1.1.9"
 MONEDA = "S/"
 
 TIPO_ESTUDIANTE = "estudiante"
@@ -21,6 +21,15 @@ ESTADO_SIN_MEMBRESIA = "SIN MEMBRESÍA"
 # Consulta de DNI en el padrón reducido de SUNAT (servicio público, no oficial).
 URL_CONSULTA_DNI = "https://ww1.sunat.gob.pe/ol-ti-itfisdenreg/itfisdenreg.htm"
 TIEMPO_ESPERA_DNI = 8
+
+# Actualizaciones: se consulta el último release publicado en GitHub y se
+# descarga el instalador adjunto como asset.
+REPOSITORIO_GITHUB = "Yero-des/imperium-fitness"
+URL_API_ULTIMO_RELEASE = (
+    f"https://api.github.com/repos/{REPOSITORIO_GITHUB}/releases/latest"
+)
+URL_RELEASES_GITHUB = f"https://github.com/{REPOSITORIO_GITHUB}/releases"
+TIEMPO_ESPERA_ACTUALIZACION = 10
 
 
 def _es_ejecutable() -> bool:

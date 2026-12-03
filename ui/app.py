@@ -1,5 +1,7 @@
 """Ventana principal y navegación entre pantallas."""
 
+import queue
+import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -12,8 +14,13 @@ from ui.views.member_detail import DetalleMiembroView
 from ui.views.home import InicioView
 from ui.views.memberships import MembresiasView
 from ui.views.membership_types import TiposMembresiaView
+from ui.views.update_dialog import DialogoActualizacion
 from repositories import member_repository
+from services import update_service
 from utils.dates import MESES, hoy
+
+_ESPERA_ACTUALIZACION = 1200  # ms antes de consultar GitHub al abrir
+_SONDEO_ACTUALIZACION = 200  # ms entre revisiones de la consulta en segundo plano
 
 
 class App(tk.Tk):
@@ -34,7 +41,10 @@ class App(tk.Tk):
         self.contenedor = ttk.Frame(self)
         self.contenedor.pack(fill=tk.BOTH, expand=True, padx=14, pady=(6, 14))
         self.vista_actual = None
+        self._cola_actualizaciones = queue.Queue()
+        self._sondeo_actualizacion = None
         self.mostrar("inicio")
+        self.after(_ESPERA_ACTUALIZACION, self._comprobar_actualizaciones)
 
     def _construir_barra(self):
         barra = ttk.Frame(self, style="Panel.TFrame")
@@ -82,3 +92,39 @@ class App(tk.Tk):
             self.vista_actual.destroy()
         self.vista_actual = clases[nombre](self, self.contenedor, **datos)
         self.vista_actual.pack(fill=tk.BOTH, expand=True)
+
+    # --- Actualizaciones ---------------------------------------------------
+
+    def _comprobar_actualizaciones(self):
+        """Consulta el último release de GitHub sin bloquear la interfaz."""
+        try:
+            if not update_service.debe_comprobar():
+                return
+        except Exception:
+            return
+        hilo = threading.Thread(
+            target=self._buscar_actualizacion, daemon=True
+        )
+        hilo.start()
+        self._sondeo_actualizacion = self.after(
+            _SONDEO_ACTUALIZACION, self._revisar_actualizacion
+        )
+
+    def _buscar_actualizacion(self):
+        try:
+            actualizacion = update_service.consultar_actualizacion()
+        except Exception:
+            actualizacion = None
+        self._cola_actualizaciones.put(actualizacion)
+
+    def _revisar_actualizacion(self):
+        self._sondeo_actualizacion = None
+        try:
+            actualizacion = self._cola_actualizaciones.get_nowait()
+        except queue.Empty:
+            self._sondeo_actualizacion = self.after(
+                _SONDEO_ACTUALIZACION, self._revisar_actualizacion
+            )
+            return
+        if actualizacion is not None:
+            DialogoActualizacion(self, actualizacion)
