@@ -54,6 +54,45 @@ def _cantidad(total, singular, plural):
     return f"{total} {singular if total == 1 else plural}"
 
 
+def _coincide_membresia(membresia, termino, estado):
+    """Indica si la membresía coincide con el término buscado."""
+    termino = termino.casefold().strip()
+    if not termino:
+        return True
+
+    campos = [
+        membresia.codigo or "",
+        membresia.nombre_miembro,
+        membresia.tipo_nombre or "",
+        formatear_fecha(membresia.fecha_inicio),
+        formatear_fecha(membresia.fecha_fin),
+        membresia.fecha_inicio,
+        membresia.fecha_fin,
+        estado,
+    ]
+    if any(termino in str(campo).casefold() for campo in campos):
+        return True
+
+    # Precio: reconoce únicamente el número (ej. "60", "60.00", "60,00").
+    numero = termino.replace(",", ".").replace("s/", "").strip()
+    compacto = numero.replace(".", "").replace(" ", "")
+    if compacto.isdigit():
+        precio = membresia.precio_pagado or 0.0
+        candidatos = {
+            f"{precio:.2f}",
+            f"{precio:.0f}",
+            str(precio),
+        }
+        # También acepta coincidencia por prefijo/contención del número.
+        if any(numero in candidato for candidato in candidatos):
+            return True
+        try:
+            return float(numero) == float(precio)
+        except ValueError:
+            return False
+    return False
+
+
 class MembresiasView(ttk.Frame):
     def __init__(self, app, padre):
         super().__init__(padre)
@@ -74,7 +113,7 @@ class MembresiasView(ttk.Frame):
         self.etiqueta_resumen.pack(side=tk.RIGHT, pady=8)
 
         buscador = ttk.LabelFrame(
-            self, text=" Buscar por miembro, tipo de membresía o código "
+            self, text=" Buscar por cualquier dato (el precio se busca solo por número) "
         )
         buscador.pack(fill=tk.X, pady=(0, 12))
         ttk.Label(buscador, text="Membresía:").pack(
@@ -247,11 +286,22 @@ class MembresiasView(ttk.Frame):
 
     def refrescar(self):
         termino = self.variable.get().strip()
-        self._resultados = (
-            membership_repository.buscar(termino)
-            if termino
-            else membership_repository.listar()
-        )
+        fecha = a_texto(hoy())
+        membresias = membership_repository.listar()
+        if termino:
+            resultados = []
+            for membresia in membresias:
+                if membresia.fecha_inicio <= fecha <= membresia.fecha_fin:
+                    estado = ESTADO_VIGENTE
+                elif fecha < membresia.fecha_inicio:
+                    estado = ESTADO_FUTURA
+                else:
+                    estado = ESTADO_VENCIDO
+                if _coincide_membresia(membresia, termino, estado):
+                    resultados.append(membresia)
+            self._resultados = resultados
+        else:
+            self._resultados = membresias
         self._reconstruir_periodos(bool(termino))
         self._refrescar_tabla()
 

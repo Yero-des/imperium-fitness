@@ -117,7 +117,7 @@ class DialogoActualizacion(tk.Toplevel):
             botones, text="Ver en GitHub", command=self._abrir_github
         ).pack(side=tk.LEFT)
         self.boton_cancelar = ttk.Button(
-            botones, text="Cancelar", command=self._cerrar
+            botones, text="Preguntar más tarde", command=self._cerrar
         )
         self.boton_cancelar.pack(side=tk.LEFT, padx=6)
 
@@ -227,7 +227,7 @@ class DialogoActualizacion(tk.Toplevel):
         self._descargando = False
         self.barra.stop()
         self.barra.configure(mode="determinate", maximum=100, value=0)
-        self.boton_cancelar.configure(text="Cancelar", state=tk.NORMAL)
+        self.boton_cancelar.configure(text="Preguntar más tarde", state=tk.NORMAL)
         if self.boton_actualizar is not None:
             self.boton_actualizar.configure(state=tk.NORMAL)
 

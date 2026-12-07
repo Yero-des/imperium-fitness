@@ -81,8 +81,8 @@ class DetalleMiembroView(ttk.Frame):
         pestana_membresias = ttk.Frame(cuaderno)
         marco, self.tabla_membresias = crear_tabla(
             pestana_membresias,
-            ("Tipo", "Inicio", "Fin", "Precio pagado", "Estado"),
-            (200, 130, 130, 140, 120),
+            ("Código", "Tipo", "Inicio", "Fin", "Precio pagado", "Estado"),
+            (110, 170, 120, 120, 130, 110),
             altura=8,
         )
         marco.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
@@ -189,6 +189,7 @@ class DetalleMiembroView(ttk.Frame):
             self.tabla_membresias.insert(
                 "", tk.END,
                 values=(
+                    membresia.codigo or "-",
                     membresia.tipo_nombre or "-",
                     formatear_fecha(membresia.fecha_inicio),
                     formatear_fecha(membresia.fecha_fin),

@@ -50,7 +50,7 @@ class InicioView(ttk.Frame):
         self.etiqueta_resumen.pack(side=tk.RIGHT, pady=8)
 
         buscador = ttk.LabelFrame(
-            self, text=" Buscar por nombre y apellido completo o celular "
+            self, text=" Buscar por cualquier dato (nombre, celular, tipo, estado, fecha) "
         )
         buscador.pack(fill=tk.X, pady=(0, 12))
         ttk.Label(buscador, text="Miembro:").pack(
@@ -97,20 +97,18 @@ class InicioView(ttk.Frame):
             self.tabla.delete(elemento)
         self._claves_orden.clear()
 
-        termino = self.variable.get().strip()
-        miembros = (
-            member_repository.buscar(termino) if termino else member_repository.listar()
-        )
+        termino = self.variable.get().strip().casefold()
+        miembros = member_repository.listar()
         fecha = a_texto(hoy())
         asistentes_hoy = attendance_repository.ids_con_asistencia(fecha)
         vigentes = 0
+        mostrados = 0
 
         for miembro in miembros:
             membresia = obtener_vigente(miembro.id, fecha)
             ultima = membership_repository.obtener_ultima(miembro.id)
             if membresia is not None:
                 estado = ESTADO_VIGENTE
-                vigentes += 1
             elif ultima is not None:
                 estado = (
                     ESTADO_FUTURA
@@ -127,6 +125,27 @@ class InicioView(ttk.Frame):
                 if ultima is not None
                 else "-"
             )
+
+            if termino:
+                asistencia_texto = "asistio asistió si sí hoy" if con_asistencia else "no pendiente"
+                campos = [
+                    miembro.nombre_completo,
+                    miembro.celular or "",
+                    miembro.tipo,
+                    estado,
+                    asistencia_texto,
+                    ultima_texto,
+                    ultima.fecha_inicio if ultima else "",
+                    ultima.fecha_fin if ultima else "",
+                    formatear_fecha(ultima.fecha_inicio) if ultima else "",
+                    formatear_fecha(ultima.fecha_fin) if ultima else "",
+                ]
+                if not any(termino in str(campo).casefold() for campo in campos):
+                    continue
+
+            if membresia is not None:
+                vigentes += 1
+            mostrados += 1
             iid = str(miembro.id)
             self._claves_orden[iid] = {
                 "Miembro": miembro.nombre_completo.casefold(),
@@ -148,9 +167,12 @@ class InicioView(ttk.Frame):
                 ),
             )
 
-        self.etiqueta_resumen.configure(
-            text=f"{len(miembros)} miembros  •  {vigentes} vigentes hoy"
-        )
+        total = len(miembros)
+        if termino:
+            texto = f"{mostrados} de {total} miembros  •  {vigentes} vigentes hoy"
+        else:
+            texto = f"{total} miembros  •  {vigentes} vigentes hoy"
+        self.etiqueta_resumen.configure(text=texto)
         self._aplicar_orden()
 
     def _guardar_orden(self, columna, ascendente):
