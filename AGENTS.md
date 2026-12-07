@@ -8,7 +8,6 @@
 - Para cada peticion larga asegurate de darme un texto descriptivo de los cambios mas importantes para poder copiarlo en mi commit
 - No crees archivos temporales para hacer pruebas complejas en el diseño solo cambia el codigo directamente
 - No toques los release-notes de docs a menos que se te pida explicitamente crear un nuevo release-notes de la version con el mismo formato
-- Cuando te pida que crees un release notes para una version especifica usa gh release edit v.*.* --notes-file docs/release-notes-1.*.*.md
 
 ## Stack y convenciones
 - Las carpetas y nombres de archivos deben ser en inglés. Los alias de módulos en el código también van en inglés (`theme`, `member_repository`, `membership_service`, etc.), aunque las entidades y mensajes sigan en español.
