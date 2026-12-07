@@ -37,6 +37,40 @@ def obtener_ultima(id_miembro: int) -> Optional[Membresia]:
     return Membresia.desde_fila(fila) if fila else None
 
 
+def ultimas_por_miembro() -> dict:
+    """Devuelve la membresía más reciente de cada miembro en una sola consulta."""
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            COLUMNAS
+            + """
+              WHERE m.id = (
+                  SELECT m2.id FROM membresias m2
+                  WHERE m2.id_miembro = m.id_miembro
+                  ORDER BY m2.fecha_inicio DESC, m2.id DESC LIMIT 1
+              )
+              """
+        ).fetchall()
+    return {fila["id_miembro"]: Membresia.desde_fila(fila) for fila in filas}
+
+
+def vigentes_por_miembro(fecha: str) -> dict:
+    """Devuelve la membresía vigente de cada miembro en una sola consulta."""
+    with obtener_conexion() as conexion:
+        filas = conexion.execute(
+            COLUMNAS
+            + """
+              WHERE m.fecha_inicio <= ? AND ? <= m.fecha_fin
+              ORDER BY m.fecha_fin DESC, m.id DESC
+              """,
+            (fecha, fecha),
+        ).fetchall()
+    vigentes = {}
+    for fila in filas:
+        # El primero por cada miembro es el de mayor fecha_fin.
+        vigentes.setdefault(fila["id_miembro"], Membresia.desde_fila(fila))
+    return vigentes
+
+
 def obtener_vigente(id_miembro: int, fecha: str) -> Optional[Membresia]:
     with obtener_conexion() as conexion:
         fila = conexion.execute(

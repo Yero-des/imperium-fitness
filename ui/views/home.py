@@ -17,7 +17,6 @@ from repositories import (
     membership_repository,
     preference_repository,
 )
-from services.membership_service import obtener_vigente
 from ui.widgets.table import crear_tabla, habilitar_ordenamiento
 from utils.dates import a_texto, formatear_fecha, hoy
 
@@ -38,6 +37,7 @@ class InicioView(ttk.Frame):
     def __init__(self, app, padre):
         super().__init__(padre)
         self.app = app
+        self._filas = None
         self._construir()
         self.refrescar()
 
@@ -50,10 +50,10 @@ class InicioView(ttk.Frame):
         self.etiqueta_resumen.pack(side=tk.RIGHT, pady=8)
 
         buscador = ttk.LabelFrame(
-            self, text=" Buscar por cualquier dato (nombre, celular, tipo, estado, fecha) "
+            self, text=" Buscar por cualquier columna (miembro, celular, tipo, estado, asistencia, fechas) "
         )
         buscador.pack(fill=tk.X, pady=(0, 12))
-        ttk.Label(buscador, text="Miembro:").pack(
+        ttk.Label(buscador, text="Buscar:").pack(
             side=tk.LEFT, padx=(12, 6), pady=12
         )
         self.variable = tk.StringVar()
@@ -92,21 +92,17 @@ class InicioView(ttk.Frame):
         ttk.Button(acciones, text="Ver detalle", style="Acento.TButton",
                    command=self._ver_detalle).pack(side=tk.RIGHT)
 
-    def refrescar(self):
-        for elemento in self.tabla.get_children():
-            self.tabla.delete(elemento)
-        self._claves_orden.clear()
-
-        termino = self.variable.get().strip().casefold()
-        miembros = member_repository.listar()
+    def _cargar_filas(self):
+        """Consulta la BD una sola vez y guarda las filas listas para filtrar."""
         fecha = a_texto(hoy())
         asistentes_hoy = attendance_repository.ids_con_asistencia(fecha)
-        vigentes = 0
-        mostrados = 0
+        vigentes = membership_repository.vigentes_por_miembro(fecha)
+        ultimas = membership_repository.ultimas_por_miembro()
 
-        for miembro in miembros:
-            membresia = obtener_vigente(miembro.id, fecha)
-            ultima = membership_repository.obtener_ultima(miembro.id)
+        filas = []
+        for miembro in member_repository.listar():
+            membresia = vigentes.get(miembro.id)
+            ultima = ultimas.get(miembro.id)
             if membresia is not None:
                 estado = ESTADO_VIGENTE
             elif ultima is not None:
@@ -125,49 +121,71 @@ class InicioView(ttk.Frame):
                 if ultima is not None
                 else "-"
             )
+            inicio_texto = formatear_fecha(ultima.fecha_inicio) if ultima else ""
+            fin_texto = formatear_fecha(ultima.fecha_fin) if ultima else ""
+            asistencia_texto = (
+                "asistio asistió si sí hoy" if con_asistencia else "no pendiente"
+            )
+            filas.append(
+                {
+                    "iid": str(miembro.id),
+                    "valores": (
+                        miembro.nombre_completo,
+                        miembro.celular or "-",
+                        miembro.tipo.capitalize(),
+                        estado,
+                        CHECK_ASISTENCIA if con_asistencia else SIN_ASISTENCIA,
+                        ultima_texto,
+                    ),
+                    "claves": {
+                        "Miembro": miembro.nombre_completo.casefold(),
+                        "Celular": miembro.celular or "",
+                        "Tipo": miembro.tipo,
+                        "Estado": estado,
+                        "Asistencia": "1" if con_asistencia else "0",
+                        "Última membresía": ultima.fecha_inicio if ultima else "",
+                    },
+                    "vigente": membresia is not None,
+                    "busqueda": (
+                        miembro.nombre_completo.casefold(),
+                        (miembro.celular or "").casefold(),
+                        miembro.tipo.casefold(),
+                        estado.casefold(),
+                        asistencia_texto.casefold(),
+                        (ultima.fecha_inicio if ultima else "").casefold(),
+                        (ultima.fecha_fin if ultima else "").casefold(),
+                        inicio_texto.casefold(),
+                        fin_texto.casefold(),
+                        ultima_texto.casefold(),
+                    ),
+                }
+            )
+        self._filas = filas
 
-            if termino:
-                asistencia_texto = "asistio asistió si sí hoy" if con_asistencia else "no pendiente"
-                campos = [
-                    miembro.nombre_completo,
-                    miembro.celular or "",
-                    miembro.tipo,
-                    estado,
-                    asistencia_texto,
-                    ultima_texto,
-                    ultima.fecha_inicio if ultima else "",
-                    ultima.fecha_fin if ultima else "",
-                    formatear_fecha(ultima.fecha_inicio) if ultima else "",
-                    formatear_fecha(ultima.fecha_fin) if ultima else "",
-                ]
-                if not any(termino in str(campo).casefold() for campo in campos):
-                    continue
+    def refrescar(self):
+        if self._filas is None:
+            self._cargar_filas()
 
-            if membresia is not None:
+        for elemento in self.tabla.get_children():
+            self.tabla.delete(elemento)
+        self._claves_orden.clear()
+
+        termino = self.variable.get().strip().casefold()
+        vigentes = 0
+        mostrados = 0
+
+        for fila in self._filas:
+            if termino and not any(termino in campo for campo in fila["busqueda"]):
+                continue
+
+            if fila["vigente"]:
                 vigentes += 1
             mostrados += 1
-            iid = str(miembro.id)
-            self._claves_orden[iid] = {
-                "Miembro": miembro.nombre_completo.casefold(),
-                "Celular": miembro.celular or "",
-                "Tipo": miembro.tipo,
-                "Estado": estado,
-                "Asistencia": "1" if con_asistencia else "0",
-                "Última membresía": ultima.fecha_inicio if ultima else "",
-            }
-            self.tabla.insert(
-                "", tk.END, iid=iid,
-                values=(
-                    miembro.nombre_completo,
-                    miembro.celular or "-",
-                    miembro.tipo.capitalize(),
-                    estado,
-                    CHECK_ASISTENCIA if con_asistencia else SIN_ASISTENCIA,
-                    ultima_texto,
-                ),
-            )
+            iid = fila["iid"]
+            self._claves_orden[iid] = fila["claves"]
+            self.tabla.insert("", tk.END, iid=iid, values=fila["valores"])
 
-        total = len(miembros)
+        total = len(self._filas)
         if termino:
             texto = f"{mostrados} de {total} miembros  •  {vigentes} vigentes hoy"
         else:
