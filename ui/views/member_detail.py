@@ -206,27 +206,11 @@ class DetalleMiembroView(ttk.Frame):
                 ),
             )
 
-        self._actualizar_calendario(membresias, vigente)
+        self._actualizar_calendario(vigente)
 
-    def _actualizar_calendario(self, membresias, vigente):
-        """Recalcula los rangos y muestra el calendario del miembro."""
+    def _actualizar_calendario(self, vigente):
+        """Muestra el calendario limitado a la membresía vigente."""
         hoy_mes = hoy().replace(day=1)
-        rangos = []
-        for membresia in membresias:
-            try:
-                inicio = desde_texto(membresia.fecha_inicio)
-                fin = desde_texto(membresia.fecha_fin)
-            except (TypeError, ValueError):
-                continue
-            rangos.append((inicio, fin))
-
-        if rangos:
-            inicios = [inicio.replace(day=1) for inicio, _ in rangos]
-            fines = [fin.replace(day=1) for _, fin in rangos]
-            minimo = min(inicios + [hoy_mes])
-            maximo = max(fines + [hoy_mes])
-        else:
-            minimo = maximo = hoy_mes
 
         actual = None
         if vigente is not None:
@@ -236,17 +220,23 @@ class DetalleMiembroView(ttk.Frame):
             except (TypeError, ValueError):
                 pass
             else:
-                actual = (
-                    inicio,
-                    fin,
-                    vigente.tipo_nombre or "Membresía",
+                actual = (inicio, fin, vigente.tipo_nombre or "Membresía")
+                minimo = inicio.replace(day=1)
+                maximo = fin.replace(day=1)
+                self.calendario.establecer_datos(
+                    actual,
+                    attendance_repository.fechas_por_miembro(self.miembro.id),
+                    minimo,
+                    maximo,
                 )
+                return
 
+        # Sin membresía vigente: solo el mes actual.
         self.calendario.establecer_datos(
-            actual,
+            None,
             attendance_repository.fechas_por_miembro(self.miembro.id),
-            minimo,
-            maximo,
+            hoy_mes,
+            hoy_mes,
         )
 
     def _marcar_asistencia(self):

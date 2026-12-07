@@ -45,10 +45,9 @@ de membresía por defecto:
   Membresías y Asistencias (70% tablas / 30% calendario). Pinta los días de la
   **membresía vigente** en amarillo (color principal de la app) y las asistencias
   en verde; si un día tiene ambas, se muestra la asistencia. No hay color de
-  solapamiento ni se pintan membresías pasadas o futuras. Abre en el mes actual
-  y permite navegar desde el mes de inicio de la primera membresía hasta el de
-  fin de la última (incluyendo siempre el mes actual); si el miembro no tiene
-  membresías, solo muestra el mes actual vacío.
+  solapamiento ni se pintan membresías pasadas o futuras. Solo muestra los meses
+  de la membresía vigente (abre en el mes actual); si no hay membresía vigente,
+  muestra únicamente el mes actual.
 - Eliminación de un miembro y todos sus registros (membresías y asistencias) con
   confirmación desde el detalle.
 - Panel **Membresías** (en la navegación, junto a “Inicio”) con todas las
